@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "start": "node src/index.js",
-    "test": "firebase emulators:exec --only firestore --project demo-chatplus --config ../firebase/firebase.json \"vitest run --testTimeout=20000\""
+    "test": "firebase emulators:exec --only firestore --project demo-chatplus --config ../firebase/firebase.json \"vitest run --no-file-parallelism --testTimeout=20000\""
   },
   "dependencies": {
     "cors": "^2.8.5",

@@ -19,3 +19,29 @@ export async function createProfile(token, body) {
   if (!res.ok || !data) throw new Error(data?.error?.message ?? 'Server bermasalah');
   return data;
 }
+
+export function uploadAvatar(token, file, onProgress) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('PUT', `${API_URL}/v1/avatar`);
+    xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+    xhr.setRequestHeader('Content-Type', file.type);
+    xhr.setRequestHeader('ngrok-skip-browser-warning', '1');
+    xhr.timeout = 60000;
+    xhr.upload.onprogress = (e) => { if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100)); };
+    xhr.onload = () => {
+      if (xhr.status !== 200) return reject(new Error('Foto gagal diunggah'));
+      resolve(JSON.parse(xhr.responseText));
+    };
+    xhr.onerror = xhr.ontimeout = () => reject(new Error('Tidak bisa menghubungi server'));
+    xhr.send(file);
+  });
+}
+
+export async function fetchAvatar(token, uid) {
+  const res = await fetch(`${API_URL}/v1/avatar/${uid}`, {
+    headers: { Authorization: `Bearer ${token}`, 'ngrok-skip-browser-warning': '1' },
+  });
+  if (!res.ok) throw new Error('Foto tidak ada');
+  return res.blob();
+}

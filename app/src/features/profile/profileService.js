@@ -1,9 +1,7 @@
 import { doc, updateDoc } from 'firebase/firestore';
-import { getDownloadURL, ref, uploadBytesResumable } from 'firebase/storage';
-import { db, storage } from '../../services/firebase.js';
+import { fetchAvatar, uploadAvatar } from '../../services/api.js';
+import { auth, db } from '../../services/firebase.js';
 import { validatePhoto } from './validatePhoto.js';
-
-storage.maxUploadRetryTime = 20000;
 
 export function checkPhoto(file) {
   const { ok, reason } = validatePhoto(file);
@@ -12,17 +10,13 @@ export function checkPhoto(file) {
 
 export async function uploadPhoto(uid, file, onProgress) {
   checkPhoto(file);
-  const path = `avatars/${uid}`;
-  const task = uploadBytesResumable(ref(storage, path), file, { contentType: file.type });
-  task.on('state_changed', (s) => onProgress(Math.round((s.bytesTransferred / s.totalBytes) * 100)), () => {});
-  try {
-    await task;
-  } catch {
-    throw new Error('Foto gagal diunggah');
-  }
-  await updateDoc(doc(db, 'users', uid), { photoPath: path });
-  return path;
+  const { photoPath } = await uploadAvatar(await auth.currentUser.getIdToken(), file, onProgress);
+  return photoPath;
 }
 
-export const photoUrl = (path) => getDownloadURL(ref(storage, path));
+export async function photoUrl(path) {
+  const blob = await fetchAvatar(await auth.currentUser.getIdToken(), path.split('/')[1]);
+  return URL.createObjectURL(blob);
+}
+
 export const saveProfile = (uid, data) => updateDoc(doc(db, 'users', uid), data);

@@ -1,15 +1,17 @@
 import cors from 'cors';
 import express from 'express';
 import { requireAuth } from './middleware/auth.js';
+import { avatarRouter } from './routes/avatar.js';
 import { profileRouter } from './routes/profile.js';
 
-export function createApp({ db, verifyToken }) {
+export function createApp({ db, verifyToken, uploadDir = 'uploads' }) {
   const app = express();
   app.set('trust proxy', 'loopback');
   app.use(cors({ origin: ['https://localhost', 'http://localhost:5173'] }));
   app.use(express.json({ limit: '10kb' }));
   app.get('/health', (req, res) => res.json({ ok: true }));
   app.use('/v1/profile', profileRouter({ db, auth: requireAuth(verifyToken) }));
+  app.use('/v1/avatar', avatarRouter({ db, auth: requireAuth(verifyToken), uploadDir }));
   app.use((err, req, res, next) => {
     const status = err.status ?? 500;
     if (status === 500) console.error(err);
