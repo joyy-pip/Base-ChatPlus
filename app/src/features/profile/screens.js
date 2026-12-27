@@ -42,7 +42,7 @@ export function profileScreens({ getProfile, onProfileCreated }) {
       note.textContent = notice;
       notice = '';
       return screen(`Halo, ${getProfile().displayName}`, note,
-        button('Profil', () => navigate('profile')), link('Keluar', logout));
+        button('+ Chat baru', () => navigate('newChat')), button('Profil', () => navigate('profile')), link('Keluar', logout));
     },
     profile: () => {
       const data = getProfile();

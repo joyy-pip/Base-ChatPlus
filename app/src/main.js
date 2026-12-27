@@ -7,6 +7,7 @@ import { currentUser, loadProfile, watchUser } from './features/auth/authService
 import { authScreens } from './features/auth/screens.js';
 import { applySession } from './features/auth/session.js';
 import { profileScreens } from './features/profile/screens.js';
+import { chatScreens } from './features/chats/newChat.js';
 import { splashHtml } from './features/splash/splash.js';
 
 const root = document.querySelector('#root');
@@ -27,6 +28,7 @@ async function refresh() {
 
 const screens = {
   ...authScreens({ onProfileCreated: refresh, profileName: () => profile?.displayName ?? '' }),
+  ...chatScreens(),
   ...profileScreens({ getProfile: () => profile, onProfileCreated: refresh }),
 };
 onChange((name) => {

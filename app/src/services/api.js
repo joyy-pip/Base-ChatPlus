@@ -45,3 +45,19 @@ export async function fetchAvatar(token, uid) {
   if (!res.ok) throw new Error('Foto tidak ada');
   return res.blob();
 }
+
+export async function openChat(token, username) {
+  let res;
+  try {
+    res = await fetch(`${API_URL}/v1/chats/private`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', 'ngrok-skip-browser-warning': '1' },
+      body: JSON.stringify({ username }),
+    });
+  } catch {
+    throw new Error('Tidak bisa menghubungi server');
+  }
+  const data = await res.json().catch(() => null);
+  if (!res.ok || !data) throw new Error(data?.error?.message ?? 'Server bermasalah');
+  return data;
+}
