@@ -1,11 +1,34 @@
 import { App } from '@capacitor/app';
 import './design/tokens.css';
 import { back, navigate, onChange } from './core/router.js';
+import { errorState } from './design/components/errorState.js';
+import { spinner } from './design/components/spinner.js';
+import { currentUser, loadProfile, watchUser } from './features/auth/authService.js';
+import { authScreens } from './features/auth/screens.js';
+import { applySession } from './features/auth/session.js';
 import { splashHtml } from './features/splash/splash.js';
 
 const root = document.querySelector('#root');
-const screens = { splash: splashHtml };
+let profile = null;
 
-onChange((name) => { root.innerHTML = screens[name](); });
+async function refresh() {
+  const user = currentUser();
+  try {
+    profile = user ? await loadProfile(user.uid) : null;
+    applySession({ user, profile, seenOnboarding: localStorage.getItem('seenOnboarding') === '1' });
+  } catch {
+    root.replaceChildren(errorState('Gagal memuat profil. Periksa koneksi.', () => {
+      root.replaceChildren(spinner());
+      refresh();
+    }));
+  }
+}
+
+const screens = authScreens({ onProfileCreated: refresh, profileName: () => profile?.displayName ?? '' });
+onChange((name) => {
+  if (name === 'splash') root.innerHTML = splashHtml();
+  else root.replaceChildren(screens[name]());
+});
 App.addListener('backButton', () => { if (!back()) App.exitApp(); });
 navigate('splash', { reset: true });
+watchUser(refresh);
