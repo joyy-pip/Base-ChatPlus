@@ -7,3 +7,4 @@ serviceAccount*.json
 *.keystore
 google-services.json
 *-debug.log
+ngrok.json

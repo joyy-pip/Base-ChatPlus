@@ -5,6 +5,7 @@ import { profileRouter } from './routes/profile.js';
 
 export function createApp({ db, verifyToken }) {
   const app = express();
+  app.set('trust proxy', 'loopback');
   app.use(cors({ origin: ['https://localhost', 'http://localhost:5173'] }));
   app.use(express.json({ limit: '10kb' }));
   app.get('/health', (req, res) => res.json({ ok: true }));
