@@ -1,0 +1,10 @@
+{
+  "name": "chatplus",
+  "private": true,
+  "workspaces": ["app"],
+  "scripts": {
+    "test": "npm test --workspaces --if-present",
+    "build": "npm run build -w app"
+  },
+  "engines": { "node": ">=22" }
+}
