@@ -3,7 +3,8 @@
   "private": true,
   "workspaces": [
     "app",
-    "firebase"
+    "firebase",
+    "server"
   ],
   "scripts": {
     "test": "npm test --workspaces --if-present",
