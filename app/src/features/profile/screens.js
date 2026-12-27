@@ -28,7 +28,7 @@ export function profileScreens({ getProfile, onProfileCreated }) {
             try {
               await uploadPhoto(user.uid, file, (p) => { progress.textContent = `Mengunggah ${p}%`; });
             } catch {
-              notice = 'Foto gagal diunggah. Coba lagi di menu Profil.';
+              alert('Foto gagal diunggah. Coba lagi di menu Profil.');
             }
           }
           await onProfileCreated();

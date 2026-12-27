@@ -1,6 +1,40 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function isMember(chatId) {
+      return request.auth != null
+        && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.memberIds;
+    }
+    match /chats/{chatId} {
+      allow read: if request.auth != null && request.auth.uid in resource.data.memberIds;
+      allow update: if request.auth != null && request.auth.uid in resource.data.memberIds
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastMessage', 'updatedAt'])
+        && request.resource.data.updatedAt == request.time;
+
+      match /members/{uid} {
+        allow read: if isMember(chatId);
+        allow update: if isMember(chatId) && (
+          (request.auth.uid == uid
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['unreadCount', 'lastDeliveredAt', 'lastReadAt'])
+            && (request.resource.data.unreadCount == 0
+                || request.resource.data.unreadCount == resource.data.unreadCount))
+          || (request.auth.uid != uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['unreadCount'])
+            && request.resource.data.unreadCount == resource.data.unreadCount + 1));
+      }
+      match /messages/{messageId} {
+        allow read: if isMember(chatId);
+        allow create: if isMember(chatId)
+          && request.resource.data.keys().hasOnly(['senderId', 'type', 'text', 'createdAt', 'replyTo'])
+          && request.resource.data.senderId == request.auth.uid
+          && request.resource.data.type == 'text'
+          && request.resource.data.text is string
+          && request.resource.data.text.size() >= 1
+          && request.resource.data.text.size() <= 4000
+          && request.resource.data.createdAt == request.time;
+      }
+    }
     match /users/{uid} {
       allow read: if request.auth != null;
       allow update: if request.auth != null && request.auth.uid == uid

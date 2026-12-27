@@ -8,6 +8,7 @@ import { authScreens } from './features/auth/screens.js';
 import { applySession } from './features/auth/session.js';
 import { profileScreens } from './features/profile/screens.js';
 import { chatScreens } from './features/chats/newChat.js';
+import { listScreens } from './features/chats/listScreen.js';
 import { splashHtml } from './features/splash/splash.js';
 
 const root = document.querySelector('#root');
@@ -30,8 +31,10 @@ const screens = {
   ...authScreens({ onProfileCreated: refresh, profileName: () => profile?.displayName ?? '' }),
   ...chatScreens(),
   ...profileScreens({ getProfile: () => profile, onProfileCreated: refresh }),
+  ...listScreens(),
 };
 onChange((name) => {
+  root.firstElementChild?.cleanup?.();
   if (name === 'splash') root.innerHTML = splashHtml();
   else root.replaceChildren(screens[name]());
 });
