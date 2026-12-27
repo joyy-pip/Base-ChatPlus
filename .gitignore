@@ -6,3 +6,4 @@ serviceAccount*.json
 *.jks
 *.keystore
 google-services.json
+*-debug.log
