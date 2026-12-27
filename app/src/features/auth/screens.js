@@ -5,7 +5,7 @@ import { createProfile } from '../../services/api.js';
 import { currentUser, login, logout, register, resetPassword } from './authService.js';
 import { authMessage } from './session.js';
 
-function screen(title, ...children) {
+export function screen(title, ...children) {
   const el = document.createElement('section');
   el.className = 'screen';
   const h = document.createElement('h1');
@@ -14,13 +14,13 @@ function screen(title, ...children) {
   return el;
 }
 
-function link(label, onClick) {
+export function link(label, onClick) {
   const el = button(label, onClick);
   el.classList.add('link');
   return el;
 }
 
-function form(title, specs, label, action, extra = []) {
+export function form(title, specs, label, action, extra = []) {
   const fields = specs.map(([text, type]) => input(text, type));
   const note = document.createElement('p');
   note.className = 'note';

@@ -57,3 +57,6 @@ test('bisa unggah foto sendiri', async () => {
 test('tidak bisa unggah foto orang lain', async () => {
   await assertFails(uploadBytes(ref(alice().storage(), 'avatars/bob'), bytes, image));
 });
+test('unggah bukan gambar ditolak', async () => {
+  await assertFails(uploadBytes(ref(alice().storage(), 'avatars/alice'), bytes, { contentType: 'application/pdf' }));
+});

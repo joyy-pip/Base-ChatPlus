@@ -6,6 +6,7 @@ import { spinner } from './design/components/spinner.js';
 import { currentUser, loadProfile, watchUser } from './features/auth/authService.js';
 import { authScreens } from './features/auth/screens.js';
 import { applySession } from './features/auth/session.js';
+import { profileScreens } from './features/profile/screens.js';
 import { splashHtml } from './features/splash/splash.js';
 
 const root = document.querySelector('#root');
@@ -24,7 +25,10 @@ async function refresh() {
   }
 }
 
-const screens = authScreens({ onProfileCreated: refresh, profileName: () => profile?.displayName ?? '' });
+const screens = {
+  ...authScreens({ onProfileCreated: refresh, profileName: () => profile?.displayName ?? '' }),
+  ...profileScreens({ getProfile: () => profile, onProfileCreated: refresh }),
+};
 onChange((name) => {
   if (name === 'splash') root.innerHTML = splashHtml();
   else root.replaceChildren(screens[name]());

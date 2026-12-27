@@ -33,3 +33,4 @@ body {
 .screen h1 { font-size: 20px; }
 .button.link { background: none; color: var(--accent); }
 .note { min-height: 20px; font-size: 14px; }
+.avatar { display: block; width: 96px; height: 96px; margin: 0 auto 16px; border-radius: 50%; object-fit: cover; background: var(--border); }
