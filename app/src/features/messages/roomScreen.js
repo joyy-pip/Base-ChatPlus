@@ -8,7 +8,8 @@ export function openRoom(next) { chat = next; navigate('room'); }
 
 import { setTyping, watchPresence, watchTyping } from '../../services/presence.js';
 import { presenceLabel } from '../../services/presenceLabel.js';
-import { showActions } from './actions.js';
+import { photoElement, uploadPhotoMessage } from './photo.js';
+import { onLongPress, showActions, showAttach, showPhoto } from './actions.js';
 import { messageStatus } from './status.js';
 
 const ticks = { pending: '🕓', sent: '✓', delivered: '✓✓', read: '✓✓' };
@@ -67,7 +68,19 @@ export function roomScreens() {
       });
       field.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });
       const footer = make('footer', 'composer');
-      footer.append(field, button('➤', send));
+      const attach = button('+', () => showAttach(el, async (file) => {
+        attach.disabled = true;
+        try {
+          const mediaId = await uploadPhotoMessage(id, file, (p) => { attach.textContent = p + '%'; });
+          sendMessage(id, uid, '📷 Foto', null, { id: mediaId }).catch(() => alert('Pesan gagal dikirim'));
+        } catch (error) {
+          alert(error.message);
+        } finally {
+          attach.disabled = false;
+          attach.textContent = '+';
+        }
+      }));
+      footer.append(attach, field, button('➤', send));
       el.append(header, list, replyBar, footer);
 
       let count = 30;
@@ -95,11 +108,17 @@ export function roomScreens() {
           const items = messages.map((m) => {
             const item = make('div', m.senderId === uid ? 'bubble mine' : 'bubble');
             if (m.replyTo && !m.deletedAt) item.append(make('span', 'quote', m.replyTo.text));
-            item.append(make('span', '', m.deletedAt ? '🚫 Pesan dihapus' : m.text));
+            if (m.type === 'image' && !m.deletedAt) {
+              const img = photoElement(id, m.media.id);
+              img.addEventListener('click', () => { if (img.src) showPhoto(el, img.src); });
+              item.append(img);
+            } else {
+              item.append(make('span', '', m.deletedAt ? '🚫 Pesan dihapus' : m.text));
+            }
             const marksLine = Object.values(m.reactions ?? {}).join(' ');
             if (marksLine && !m.deletedAt) item.append(make('span', 'reaction-line', marksLine));
             if (!m.deletedAt) {
-              item.addEventListener('click', () => showActions({ host: el, chatId: id, uid, message: m, isLast: m.id === last.id, onReply: setReply }));
+              onLongPress(item, () => showActions({ anchor: item, host: el, chatId: id, uid, message: m, isLast: m.id === last.id, onReply: setReply }));
             }
             const meta = make('small', '', clock(m.createdAt));
             if (m.senderId === uid) {

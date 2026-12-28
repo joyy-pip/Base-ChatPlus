@@ -26,9 +26,10 @@ service cloud.firestore {
       match /messages/{messageId} {
         allow read: if isMember(chatId);
         allow create: if isMember(chatId)
-          && request.resource.data.keys().hasOnly(['senderId', 'type', 'text', 'createdAt', 'replyTo'])
+          && request.resource.data.keys().hasOnly(['senderId', 'type', 'text', 'createdAt', 'replyTo', 'media'])
           && request.resource.data.senderId == request.auth.uid
-          && request.resource.data.type == 'text'
+          && (request.resource.data.type == 'text'
+              || (request.resource.data.type == 'image' && request.resource.data.media.id is string))
           && request.resource.data.text is string
           && request.resource.data.text.size() >= 1
           && request.resource.data.text.size() <= 4000

@@ -1,0 +1,36 @@
+import { randomUUID } from 'node:crypto';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import express, { Router } from 'express';
+import { rateLimit } from 'express-rate-limit';
+import { imageType } from '../validation/image.js';
+
+const fail = (res, status, message) => res.status(status).json({ error: { code: 'media', message } });
+
+export function mediaRouter({ db, auth, uploadDir }) {
+  const router = Router({ mergeParams: true });
+  const member = async (req, res, next) => {
+    const { chatId } = req.params;
+    const chat = /^[A-Za-z0-9]+_[A-Za-z0-9]+$/.test(chatId) ? await db.doc(`chats/${chatId}`).get() : null;
+    if (!chat?.get('memberIds')?.includes(req.uid)) return fail(res, 403, 'Bukan anggota chat');
+    req.folder = join(uploadDir, 'media', chatId);
+    next();
+  };
+  const raw = express.raw({ type: ['image/jpeg', 'image/png', 'image/webp'], limit: '25mb' });
+
+  router.post('/', rateLimit({ windowMs: 60_000, limit: 20 }), auth, member, raw, async (req, res) => {
+    if (!Buffer.isBuffer(req.body) || !imageType(req.body)) return fail(res, 400, 'Foto harus JPEG, PNG, atau WebP');
+    const mediaId = randomUUID();
+    await mkdir(req.folder, { recursive: true });
+    await writeFile(join(req.folder, mediaId), req.body);
+    res.status(201).json({ mediaId });
+  });
+
+  router.get('/:mediaId', auth, member, async (req, res) => {
+    const { mediaId } = req.params;
+    const data = /^[0-9a-f-]{36}$/.test(mediaId) ? await readFile(join(req.folder, mediaId)).catch(() => null) : null;
+    if (!data) return fail(res, 404, 'Berkas tidak ada');
+    res.set('X-Content-Type-Options', 'nosniff').type(imageType(data)).send(data);
+  });
+  return router;
+}

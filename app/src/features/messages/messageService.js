@@ -1,10 +1,10 @@
 import { collection, deleteField, doc, increment, limit, onSnapshot, orderBy, query, serverTimestamp, updateDoc, writeBatch } from 'firebase/firestore';
 import { db } from '../../services/firebase.js';
 
-export function sendMessage(chatId, uid, text, replyTo) {
+export function sendMessage(chatId, uid, text, replyTo, media) {
   const other = chatId.split('_').find((id) => id !== uid);
   const batch = writeBatch(db);
-  batch.set(doc(collection(db, 'chats', chatId, 'messages')), { senderId: uid, type: 'text', text, createdAt: serverTimestamp(), ...(replyTo && { replyTo }) });
+  batch.set(doc(collection(db, 'chats', chatId, 'messages')), { senderId: uid, type: media ? 'image' : 'text', text, ...(media && { media }), createdAt: serverTimestamp(), ...(replyTo && { replyTo }) });
   batch.update(doc(db, 'chats', chatId), { lastMessage: { text: text.slice(0, 100), senderId: uid }, updatedAt: serverTimestamp() });
   batch.update(doc(db, 'chats', chatId, 'members', other), { unreadCount: increment(1) });
   return batch.commit();

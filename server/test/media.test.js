@@ -1,0 +1,29 @@
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { getApps, initializeApp } from 'firebase-admin/app';
+import { getFirestore } from 'firebase-admin/firestore';
+import request from 'supertest';
+import { beforeEach, expect, test } from 'vitest';
+import { createApp } from '../src/app.js';
+
+if (!getApps().length) initializeApp({ projectId: 'demo-chatplus' });
+const db = getFirestore();
+const verifyToken = async (token) => ({ uid: token });
+const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+const url = '/v1/chats/alice_bob/media';
+let app;
+const post = (who) => request(app).post(url).set('Authorization', `Bearer ${who}`).set('Content-Type', 'image/png').send(png);
+
+beforeEach(async () => {
+  await db.doc('chats/alice_bob').set({ memberIds: ['alice', 'bob'] });
+  app = createApp({ db, verifyToken, uploadDir: mkdtempSync(join(tmpdir(), 'cp-')) });
+});
+
+test('hanya anggota yang bisa unggah dan unduh', async () => {
+  await post('eve').expect(403);
+  const { body } = await post('alice').expect(201);
+  await request(app).get(`${url}/${body.mediaId}`).set('Authorization', 'Bearer bob').expect(200);
+  const r = await request(app).get(`${url}/${body.mediaId}`).set('Authorization', 'Bearer eve');
+  expect(r.status).toBe(403);
+});

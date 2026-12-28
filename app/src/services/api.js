@@ -61,3 +61,26 @@ export async function openChat(token, username) {
   if (!res.ok || !data) throw new Error(data?.error?.message ?? 'Server bermasalah');
   return data;
 }
+
+export function uploadMedia(token, chatId, file, onProgress) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `${API_URL}/v1/chats/${chatId}/media`);
+    xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+    xhr.setRequestHeader('Content-Type', file.type);
+    xhr.setRequestHeader('ngrok-skip-browser-warning', '1');
+    xhr.timeout = 180000;
+    xhr.upload.onprogress = (e) => { if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100)); };
+    xhr.onload = () => (xhr.status === 201 ? resolve(JSON.parse(xhr.responseText).mediaId) : reject(new Error('Foto gagal dikirim')));
+    xhr.onerror = xhr.ontimeout = () => reject(new Error('Tidak bisa menghubungi server'));
+    xhr.send(file);
+  });
+}
+
+export async function fetchMedia(token, chatId, mediaId) {
+  const res = await fetch(`${API_URL}/v1/chats/${chatId}/media/${mediaId}`, {
+    headers: { Authorization: `Bearer ${token}`, 'ngrok-skip-browser-warning': '1' },
+  });
+  if (!res.ok) throw new Error('Foto tidak ada');
+  return res.blob();
+}

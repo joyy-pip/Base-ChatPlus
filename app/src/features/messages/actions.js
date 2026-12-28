@@ -1,8 +1,10 @@
 import { button } from '../../design/components/button.js';
 import { watchChats } from '../chats/chatService.js';
+import { pickPhoto } from './photo.js';
 import { deleteMessage, react, sendMessage } from './messageService.js';
 
 let sheet = null;
+let preview = null;
 let stop = () => {};
 export function closeSheet() {
   if (!sheet?.isConnected) return false;
@@ -19,6 +21,8 @@ function openSheet(host, ...children) {
   const panel = document.createElement('div');
   panel.className = 'sheet-panel';
   panel.append(...children, button('Tutup', closeSheet));
+  if (preview) sheet.append(preview);
+  preview = null;
   sheet.append(panel);
   sheet.addEventListener('click', (e) => { if (e.target === sheet) closeSheet(); });
   host.append(sheet);
@@ -37,7 +41,7 @@ function forward(host, uid, message) {
   }))), () => { list.textContent = 'Gagal memuat chat'; });
 }
 
-export function showActions({ host, chatId, uid, message, isLast, onReply }) {
+export function showActions({ host, chatId, uid, message, isLast, onReply, anchor }) {
   const row = document.createElement('div');
   row.className = 'reactions';
   for (const emoji of ['👍', '❤️', '😂', '😮', '😢', '🙏']) {
@@ -48,12 +52,37 @@ export function showActions({ host, chatId, uid, message, isLast, onReply }) {
   }
   const items = [row,
     button('Balas', () => { closeSheet(); onReply(message); }),
-    button('Teruskan', () => forward(host, uid, message))];
+    ...(message.type === 'text' ? [button('Teruskan', () => forward(host, uid, message))] : [])];
   if (message.senderId === uid) {
     items.push(button('Hapus untuk semua', () => {
       deleteMessage(chatId, message.id, uid, isLast).catch(failed);
       closeSheet();
     }));
   }
+  preview = anchor.cloneNode(true);
   openSheet(host, ...items);
+}
+
+export function showAttach(host, onFile) {
+  const choose = (camera) => () => { closeSheet(); pickPhoto(camera, onFile); };
+  openSheet(host, button('📷 Kamera', choose(true)), button('🖼️ Galeri', choose(false)));
+}
+
+export function showPhoto(host, src) {
+  const img = Object.assign(document.createElement('img'), { className: 'viewer', src, alt: 'Foto' });
+  openSheet(host, img);
+}
+
+export function onLongPress(el, fn) {
+  let timer = null;
+  let start = null;
+  const cancel = () => clearTimeout(timer);
+  el.addEventListener('pointerdown', (e) => {
+    start = [e.clientX, e.clientY];
+    timer = setTimeout(() => { navigator.vibrate?.(20); fn(); }, 450);
+  });
+  el.addEventListener('pointermove', (e) => { if (Math.hypot(e.clientX - start?.[0], e.clientY - start?.[1]) > 10) cancel(); });
+  el.addEventListener('pointerup', cancel);
+  el.addEventListener('pointercancel', cancel);
+  el.addEventListener('contextmenu', (e) => e.preventDefault());
 }
