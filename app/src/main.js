@@ -10,6 +10,7 @@ import { profileScreens } from './features/profile/screens.js';
 import { chatScreens } from './features/chats/newChat.js';
 import { listScreens } from './features/chats/listScreen.js';
 import { roomScreens } from './features/messages/roomScreen.js';
+import { setActive, startPresence } from './services/presence.js';
 import { splashHtml } from './features/splash/splash.js';
 
 const root = document.querySelector('#root');
@@ -42,4 +43,8 @@ onChange((name) => {
 });
 App.addListener('backButton', () => { if (!back()) App.exitApp(); });
 navigate('splash', { reset: true });
-watchUser(refresh);
+App.addListener('appStateChange', ({ isActive }) => setActive(isActive));
+watchUser((user) => {
+  if (user) startPresence(user.uid);
+  refresh();
+});

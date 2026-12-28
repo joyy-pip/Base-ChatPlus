@@ -6,6 +6,8 @@ import { markRead, sendMessage, watchMember, watchMessages } from './messageServ
 let chat = null;
 export function openRoom(next) { chat = next; navigate('room'); }
 
+import { setTyping, watchPresence, watchTyping } from '../../services/presence.js';
+import { presenceLabel } from '../../services/presenceLabel.js';
 import { messageStatus } from './status.js';
 
 const ticks = { pending: '🕓', sent: '✓', delivered: '✓✓', read: '✓✓' };
@@ -19,15 +21,38 @@ export function roomScreens() {
       const { uid } = currentUser();
       const el = make('section', 'room');
       const header = make('header', 'room-head');
-      header.append(button('‹', back), make('h1', '', name));
+      const title = make('div', 'room-title');
+      const subtitle = make('small', '');
+      title.append(make('h1', '', name), subtitle);
+      header.append(button('‹', back), title);
+      const partner = id.split('_').find((x) => x !== uid);
+      let status = null;
+      let typing = false;
+      let idle = null;
+      const label = () => { subtitle.textContent = presenceLabel(status, typing); };
+      const stopStatus = watchPresence(partner, (value) => { status = value; label(); });
+      const stopTyping = watchTyping(id, partner, (value) => { typing = value; label(); });
+      const quiet = () => {
+        if (idle === null) return;
+        clearTimeout(idle);
+        idle = null;
+        setTyping(id, uid, false);
+      };
       const list = make('div', 'messages', 'Memuat...');
       const field = Object.assign(document.createElement('input'), { placeholder: 'Tulis pesan', maxLength: 4000 });
       const send = () => {
         const text = field.value.trim();
         if (!text) return;
         field.value = '';
+        quiet();
         sendMessage(id, uid, text).catch(() => alert('Pesan gagal dikirim'));
       };
+      field.addEventListener('input', () => {
+        if (!field.value) return quiet();
+        if (idle === null) setTyping(id, uid, true);
+        clearTimeout(idle);
+        idle = setTimeout(quiet, 3000);
+      });
       field.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });
       const footer = make('footer', 'composer');
       footer.append(field, button('➤', send));
@@ -80,7 +105,13 @@ export function roomScreens() {
           }
         }, () => { list.textContent = 'Gagal memuat pesan'; });
       };
-      el.cleanup = () => { stop(); stopMember(); };
+      const seen = () => { if (document.visibilityState === 'visible' && lastSeen) markRead(id, uid); };
+      document.addEventListener('visibilitychange', seen);
+      el.cleanup = () => {
+        quiet();
+        stop(); stopMember(); stopStatus(); stopTyping();
+        document.removeEventListener('visibilitychange', seen);
+      };
       load();
       return el;
     },

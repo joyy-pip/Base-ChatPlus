@@ -59,3 +59,5 @@ h1 { font-family: Bangers, cursive; font-weight: 400; letter-spacing: 2px; text-
 .tick { margin-left: 6px; font-weight: 700; }
 .tick.read { color: #1C7ED6; }
 @media (prefers-color-scheme: dark) { .tick.read { color: #74C0FC; } }
+.room-title { min-width: 0; text-align: center; }
+.room-title small { display: block; min-height: 16px; font-size: 12px; color: #111111; }
