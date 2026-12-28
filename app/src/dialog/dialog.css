@@ -1,0 +1,12 @@
+.dlg-overlay { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center;
+padding: 24px; background: rgba(0,0,0,.6); backdrop-filter: blur(8px); }
+.dlg-box { width: 100%; max-width: 320px; padding: 20px; border-radius: 18px;
+background: #121013; color: #f4eef0; border: 1px solid #5a1620; }
+.dlg-text { margin: 0 0 16px; overflow-wrap: anywhere; }
+.dlg-input { box-sizing: border-box; width: 100%; margin-bottom: 16px; padding: 12px;
+border-radius: 10px; border: 1px solid #5a1620; background: #0a090b; color: inherit; font: inherit; }
+.dlg-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.dlg-actions button { min-height: 44px; min-width: 80px; border-radius: 12px; font: inherit;
+border: 1px solid #c4162f; background: transparent; color: inherit; }
+.dlg-actions .dlg-cancel { border-color: #3a3438; }
+.dlg-actions .dlg-danger { background: #c4162f; color: #fff; }
