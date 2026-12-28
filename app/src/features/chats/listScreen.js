@@ -3,21 +3,49 @@ import { button } from '../../design/components/button.js';
 import { errorState } from '../../design/components/errorState.js';
 import { input } from '../../design/components/input.js';
 import { spinner } from '../../design/components/spinner.js';
+import { iconButton } from '../../design/icons.js';
 import { currentUser } from '../auth/authService.js';
-import { watchChats } from './chatService.js';
 import { openRoom } from '../messages/roomScreen.js';
+import { watchChats } from './chatService.js';
 import { filterChats } from './filterChats.js';
 
 const make = (tag, className, text = '') => Object.assign(document.createElement(tag), { className, textContent: text });
+const initial = (name) => name.charAt(0).toUpperCase();
 
 function row(chat) {
   const el = make('li', 'chat-row');
   el.addEventListener('click', () => openRoom(chat));
   const info = make('div', 'chat-info');
   info.append(make('strong', '', chat.name), make('span', '', chat.last));
-  el.append(make('span', 'chat-initial', chat.name.charAt(0).toUpperCase()), info,
+  el.append(make('span', 'chat-initial', initial(chat.name)), info,
     make('span', chat.unread ? 'badge' : '', chat.unread ? String(chat.unread) : ''));
   return el;
+}
+
+function story(label, letter, kind) {
+  const el = make('button', `story ${kind}`);
+  const ring = make('span', 'ring');
+  ring.append(make('span', 'face', letter));
+  el.append(ring, make('small', '', label));
+  el.addEventListener('click', () => alert('Story segera hadir'));
+  return el;
+}
+
+function dock() {
+  const nav = make('nav', 'dock');
+  const tabs = [['chat', 'Chat'], ['group', 'Komunitas'], ['music', 'Musik'], ['phone', 'Panggilan'], ['gear', 'Setelan']];
+  for (const [icon, label] of tabs) {
+    const tab = iconButton(icon, label, () => {
+      tab.classList.remove('tap');
+      void tab.offsetWidth;
+      tab.classList.add('tap');
+      if (label === 'Setelan') setTimeout(() => navigate('profile'), 450);
+      else if (label !== 'Chat') setTimeout(() => alert(`${label}: segera hadir`), 500);
+    }, `dock-tab ${icon === 'music' ? 'music' : ''} ${icon === 'chat' ? 'active' : ''}`);
+    tab.append(make('small', '', label));
+    nav.append(tab);
+  }
+  return nav;
 }
 
 export function listScreens() {
@@ -25,17 +53,38 @@ export function listScreens() {
     home: () => {
       const el = make('section', 'screen home');
       const search = input('Cari chat', 'search');
+      search.el.hidden = true;
+      const head = make('header', 'home-head');
+      const logo = make('h1', 'logo', 'CHAT');
+      logo.append(make('span', '', 'PLUS'));
+      head.append(logo, iconButton('search', 'Cari', () => {
+        search.el.hidden = !search.el.hidden;
+        if (!search.el.hidden) search.field.focus();
+      }));
+      const stories = make('div', 'stories');
+      const filters = make('div', 'filters');
       const list = make('ul', 'chat-list');
       const body = make('div', '');
       body.append(spinner());
       let chats = null;
+      let unreadOnly = false;
       let stop = () => {};
       const draw = () => {
         if (!chats) return;
-        const found = filterChats(chats, search.field.value);
+        stories.replaceChildren(story('Story Anda', '+', 'add'), ...chats.map((c) => story(c.name, initial(c.name), 'rgb')));
+        const found = filterChats(chats, search.field.value).filter((c) => !unreadOnly || c.unread);
         list.replaceChildren(...found.map(row));
-        body.replaceChildren(found.length ? list : make('p', '', chats.length ? 'Tidak ditemukan' : 'Belum ada chat'));
+        body.replaceChildren(found.length ? list : make('p', '', chats.length ? 'Tidak ada chat' : 'Belum ada chat'));
       };
+      for (const [label, unread] of [['Semua', false], ['Belum dibaca', true], ['Personal', false]]) {
+        const chip = button(label, () => {
+          unreadOnly = unread;
+          filters.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === chip));
+          draw();
+        });
+        if (label === 'Semua') chip.classList.add('on');
+        filters.append(chip);
+      }
       const load = () => {
         stop();
         body.replaceChildren(spinner());
@@ -43,12 +92,8 @@ export function listScreens() {
           () => body.replaceChildren(errorState('Gagal memuat chat', load)));
       };
       search.field.addEventListener('input', draw);
-      const nav = make('nav', 'tabs');
-      for (const [label, target] of [['Chats'], ['Updates'], ['Komunitas'], ['Calls'], ['Setelan', 'profile']]) {
-        const tab = button(label, () => (target ? navigate(target) : label !== 'Chats' && alert('Segera hadir')));
-        nav.append(tab);
-      }
-      el.append(make('h1', '', 'CHATPLUS'), search.el, body, button('+ Chat baru', () => navigate('newChat')), nav);
+      el.append(head, search.el, stories, filters, body,
+        iconButton('plus', 'Chat baru', () => navigate('newChat'), 'fab'), dock());
       el.cleanup = () => stop();
       load();
       return el;

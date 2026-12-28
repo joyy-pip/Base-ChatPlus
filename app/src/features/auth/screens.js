@@ -45,7 +45,7 @@ export function authScreens({ onProfileCreated, profileName }) {
       localStorage.setItem('seenOnboarding', '1');
       navigate('login', { reset: true });
     })),
-    login: () => form('Masuk', [['Email', 'email'], ['Kata sandi', 'password']], 'Masuk',
+    login: () => form('CHATPLUS', [['Email', 'email'], ['Kata sandi', 'password']], 'Masuk',
       async (email, password) => { await login(email, password); },
       [link('Buat akun baru', () => navigate('register')), link('Lupa kata sandi', () => navigate('reset'))]),
     register: () => form('Daftar', [['Email', 'email'], ['Kata sandi (min. 8)', 'password']], 'Daftar',

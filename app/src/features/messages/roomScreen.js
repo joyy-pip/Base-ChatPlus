@@ -15,6 +15,7 @@ import { liveElement, pauseLive } from './live.js';
 import { startCall } from '../calls/call.js';
 import { onceElement } from './once.js';
 import { closeSheet, onLongPress, showActions, showAttach, showPhoto } from './actions.js';
+import { iconButton, setIcon } from '../../design/icons.js';
 import { syncChildren } from './syncChildren.js';
 import { messageStatus } from './status.js';
 
@@ -33,9 +34,9 @@ export function roomScreens() {
       const subtitle = make('small', '');
       title.append(make('h1', '', name), subtitle);
       const partner = id.split('_').find((x) => x !== uid);
-      header.append(button('‹', back), title,
-        button('📞', () => startCall(uid, partner, name, false)),
-        button('🎥', () => startCall(uid, partner, name, true)));
+      header.append(iconButton('back', 'Kembali', back), title,
+        iconButton('phone', 'Telepon', () => startCall(uid, partner, name, false)),
+        iconButton('video', 'Video call', () => startCall(uid, partner, name, true)));
       let status = null;
       let typing = false;
       let idle = null;
@@ -64,7 +65,7 @@ export function roomScreens() {
         const text = field.value.trim();
         if (!text) return;
         field.value = '';
-        action.textContent = '🎤';
+        setIcon(action, 'mic');
         quiet();
         sendMessage(id, uid, text, replyTo).catch(() => alert('Pesan gagal dikirim'));
         setReply(null);
@@ -77,7 +78,7 @@ export function roomScreens() {
       });
       field.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });
       const footer = make('footer', 'composer');
-      const attach = button('+', () => showAttach(el, async (file, kind) => {
+      const attach = iconButton('plus', 'Lampiran', () => showAttach(el, async (file, kind) => {
         const isDocument = kind === true;
         const once = kind === 'once';
         const live = kind === 'live';
@@ -90,7 +91,7 @@ export function roomScreens() {
           alert(error.message);
         } finally {
           attach.disabled = false;
-          attach.textContent = '+';
+          setIcon(attach, 'plus');
         }
       }));
       let cancelVoice = () => {};
@@ -102,7 +103,7 @@ export function roomScreens() {
           alert('Voice note gagal dikirim');
         }
       };
-      const action = button('🎤', async () => {
+      const action = iconButton('mic', 'Kirim atau rekam', async () => {
         if (field.value.trim()) return send();
         action.disabled = true;
         try {
@@ -114,7 +115,7 @@ export function roomScreens() {
           action.disabled = false;
         }
       });
-      field.addEventListener('input', () => { action.textContent = field.value.trim() ? '➤' : '🎤'; });
+      field.addEventListener('input', () => { setIcon(action, field.value.trim() ? 'send' : 'mic'); });
       action.addEventListener('pointerdown', (e) => e.preventDefault());
       footer.append(attach, field, action);
       el.append(header, list, replyBar, footer);
