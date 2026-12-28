@@ -35,7 +35,8 @@ service cloud.firestore {
                   && request.resource.data.media.name.size() <= 100
                   && request.resource.data.media.size is number)
               || (request.resource.data.type == 'audio' && request.resource.data.media.id is string
-                  && request.resource.data.media.duration is number))
+                  && request.resource.data.media.duration is number)
+              || (request.resource.data.type == 'once' && request.resource.data.media.id is string))
           && request.resource.data.text is string
           && request.resource.data.text.size() >= 1
           && request.resource.data.text.size() <= 4000
@@ -44,7 +45,10 @@ service cloud.firestore {
               || (request.resource.data.replyTo.text is string
                   && request.resource.data.replyTo.text.size() <= 100));
         allow update: if isMember(chatId) && (
-          (resource.data.senderId == request.auth.uid
+          (resource.data.type == 'once' && resource.data.senderId != request.auth.uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['openedAt'])
+            && request.resource.data.openedAt == request.time)
+          || (resource.data.senderId == request.auth.uid
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'deletedAt'])
             && request.resource.data.text == ''
             && request.resource.data.deletedAt == request.time)

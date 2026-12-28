@@ -36,6 +36,6 @@ export function pickPhoto(camera, onFile) {
   field.click();
 }
 
-export async function uploadPhotoMessage(chatId, file, onProgress) {
-  return uploadMedia(await token(), chatId, file, onProgress);
+export async function uploadPhotoMessage(chatId, file, onProgress, once) {
+  return uploadMedia(await token(), chatId, file, onProgress, once);
 }

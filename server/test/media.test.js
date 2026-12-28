@@ -43,3 +43,20 @@ test('voice note diterima dan bukan audio ditolak', async () => {
   const r = await request(app).get(`${url}/${body.mediaId}`).set('Authorization', 'Bearer bob').expect(200);
   expect(r.headers['content-type']).toBe('audio/webm');
 });
+
+test('sekali lihat: hanya penerima, hanya sekali', async () => {
+  const { body } = await request(app).post(`${url}?once=1`).set('Authorization', 'Bearer alice')
+    .set('Content-Type', 'image/png').send(png).expect(201);
+  const get = (who) => request(app).get(`${url}/${body.mediaId}`).set('Authorization', `Bearer ${who}`);
+  await get('alice').expect(403);
+  await get('bob').expect(200);
+  await get('bob').expect(404);
+});
+test('hanya pengirim yang bisa menghapus berkas', async () => {
+  const { body } = await post('alice').expect(201);
+  await db.doc('chats/alice_bob/messages/m1').set({ senderId: 'alice', media: { id: body.mediaId } });
+  const del = (who) => request(app).delete(`${url}/${body.mediaId}`).set('Authorization', `Bearer ${who}`);
+  await del('bob').expect(403);
+  await del('alice').expect(204);
+  await request(app).get(`${url}/${body.mediaId}`).set('Authorization', 'Bearer bob').expect(404);
+});

@@ -1,5 +1,7 @@
 import { button } from '../../design/components/button.js';
 import { watchChats } from '../chats/chatService.js';
+import { deleteMedia } from '../../services/api.js';
+import { currentUser } from '../auth/authService.js';
 import { pickDocument, pickPhoto } from './photo.js';
 import { deleteMessage, react, sendMessage } from './messageService.js';
 
@@ -55,7 +57,10 @@ export function showActions({ host, chatId, uid, message, isLast, onReply, ancho
     ...(message.type === 'text' ? [button('Teruskan', () => forward(host, uid, message))] : [])];
   if (message.senderId === uid) {
     items.push(button('Hapus untuk semua', () => {
-      deleteMessage(chatId, message.id, uid, isLast).catch(failed);
+      const { media } = message;
+      deleteMessage(chatId, message.id, uid, isLast)
+        .then(async () => media && deleteMedia(await currentUser().getIdToken(), chatId, media.id))
+        .catch(failed);
       closeSheet();
     }));
   }
@@ -66,6 +71,7 @@ export function showActions({ host, chatId, uid, message, isLast, onReply, ancho
 export function showAttach(host, onFile) {
   const choose = (camera) => () => { closeSheet(); pickPhoto(camera, onFile); };
   openSheet(host, button('📷 Kamera', choose(true)), button('🖼️ Galeri', choose(false)),
+    button('1️⃣ Foto sekali lihat', () => { closeSheet(); pickPhoto(false, (file) => onFile(file, 'once')); }),
     button('📄 Dokumen', () => { closeSheet(); pickDocument((file) => onFile(file, true)); }));
 }
 
@@ -86,4 +92,9 @@ export function onLongPress(el, fn) {
   el.addEventListener('pointerup', cancel);
   el.addEventListener('pointercancel', cancel);
   el.addEventListener('contextmenu', (e) => e.preventDefault());
+}
+
+export function showOnce(host, src, onClose) {
+  showPhoto(host, src);
+  stop = onClose;
 }

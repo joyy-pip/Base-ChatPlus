@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import express, { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
@@ -27,15 +27,39 @@ export function mediaRouter({ db, auth, uploadDir }) {
     if (req.is('audio/webm') && !isWebm(req.body)) return fail(res, 400, 'Berkas tidak valid');
     const mediaId = randomUUID();
     await mkdir(req.folder, { recursive: true });
-    await writeFile(join(req.folder, mediaId), req.body);
+    const once = req.query.once === '1' && imageType(req.body);
+    await writeFile(join(req.folder, once ? `${mediaId}.once.${req.uid}` : mediaId), req.body);
     res.status(201).json({ mediaId });
   });
 
   router.get('/:mediaId', auth, member, async (req, res) => {
     const { mediaId } = req.params;
-    const data = /^[0-9a-f-]{36}$/.test(mediaId) ? await readFile(join(req.folder, mediaId)).catch(() => null) : null;
+    const valid = /^[0-9a-f-]{36}$/.test(mediaId);
+    let data = valid ? await readFile(join(req.folder, mediaId)).catch(() => null) : null;
+    if (!data && valid) {
+      const names = await readdir(req.folder).catch(() => []);
+      const name = names.find((n) => n.startsWith(`${mediaId}.once.`) && !n.endsWith('.claimed'));
+      if (name?.endsWith(`.${req.uid}`)) return fail(res, 403, 'Hanya penerima yang bisa membuka');
+      if (name) {
+        const claimed = join(req.folder, `${name}.claimed`);
+        if (await rename(join(req.folder, name), claimed).then(() => true, () => false)) {
+          data = await readFile(claimed);
+          await unlink(claimed);
+          res.set('Cache-Control', 'no-store');
+        }
+      }
+    }
     if (!data) return fail(res, 404, 'Berkas tidak ada');
     res.set('X-Content-Type-Options', 'nosniff').type(imageType(data) ?? (isWebm(data) ? 'audio/webm' : 'application/octet-stream')).send(data);
+  });
+  router.delete('/:mediaId', auth, member, async (req, res) => {
+    const { chatId, mediaId } = req.params;
+    if (!/^[0-9a-f-]{36}$/.test(mediaId)) return fail(res, 404, 'Berkas tidak ada');
+    const found = await db.collection(`chats/${chatId}/messages`).where('media.id', '==', mediaId).limit(1).get();
+    if (found.docs[0]?.get('senderId') !== req.uid) return fail(res, 403, 'Bukan pengirim');
+    const names = await readdir(req.folder).catch(() => []);
+    await Promise.all(names.filter((n) => n.startsWith(mediaId)).map((n) => unlink(join(req.folder, n))));
+    res.status(204).end();
   });
   return router;
 }

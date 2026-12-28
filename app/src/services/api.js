@@ -62,10 +62,10 @@ export async function openChat(token, username) {
   return data;
 }
 
-export function uploadMedia(token, chatId, file, onProgress) {
+export function uploadMedia(token, chatId, file, onProgress, once) {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
-    xhr.open('POST', `${API_URL}/v1/chats/${chatId}/media`);
+    xhr.open('POST', `${API_URL}/v1/chats/${chatId}/media${once ? '?once=1' : ''}`);
     xhr.setRequestHeader('Authorization', `Bearer ${token}`);
     xhr.setRequestHeader('Content-Type', file.type);
     xhr.setRequestHeader('ngrok-skip-browser-warning', '1');
@@ -83,4 +83,11 @@ export async function fetchMedia(token, chatId, mediaId) {
   });
   if (!res.ok) throw new Error('Foto tidak ada');
   return res.blob();
+}
+
+export async function deleteMedia(token, chatId, mediaId) {
+  await fetch(`${API_URL}/v1/chats/${chatId}/media/${mediaId}`, {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${token}`, 'ngrok-skip-browser-warning': '1' },
+  });
 }

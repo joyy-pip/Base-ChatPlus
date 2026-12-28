@@ -11,7 +11,8 @@ import { presenceLabel } from '../../services/presenceLabel.js';
 import { photoElement, uploadPhotoMessage } from './photo.js';
 import { fileSize, openFile, safeName } from './file.js';
 import { pauseVoices, startRecording, voiceElement } from './voice.js';
-import { onLongPress, showActions, showAttach, showPhoto } from './actions.js';
+import { onceElement } from './once.js';
+import { closeSheet, onLongPress, showActions, showAttach, showPhoto } from './actions.js';
 import { messageStatus } from './status.js';
 
 const ticks = { pending: '🕓', sent: '✓', delivered: '✓✓', read: '✓✓' };
@@ -71,12 +72,14 @@ export function roomScreens() {
       });
       field.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });
       const footer = make('footer', 'composer');
-      const attach = button('+', () => showAttach(el, async (file, isDocument) => {
+      const attach = button('+', () => showAttach(el, async (file, kind) => {
+        const isDocument = kind === true;
+        const once = kind === 'once';
         attach.disabled = true;
         try {
-          const mediaId = await uploadPhotoMessage(id, isDocument ? file.slice(0, file.size, 'application/octet-stream') : file, (p) => { attach.textContent = p + '%'; });
+          const mediaId = await uploadPhotoMessage(id, isDocument ? file.slice(0, file.size, 'application/octet-stream') : file, (p) => { attach.textContent = p + '%'; }, once);
           const name = isDocument ? safeName(file.name) : null;
-          sendMessage(id, uid, name ? '📄 ' + name : '📷 Foto', null, { id: mediaId, ...(name && { name, size: file.size }) }).catch(() => alert('Pesan gagal dikirim'));
+          sendMessage(id, uid, name ? '📄 ' + name : once ? '1️⃣ Foto sekali lihat' : '📷 Foto', null, { id: mediaId, ...(once && { once }), ...(name && { name, size: file.size }) }).catch(() => alert('Pesan gagal dikirim'));
         } catch (error) {
           alert(error.message);
         } finally {
@@ -138,6 +141,8 @@ export function roomScreens() {
               const img = photoElement(id, m.media.id);
               img.addEventListener('click', () => { if (img.src) showPhoto(el, img.src); });
               item.append(img);
+            } else if (m.type === 'once' && !m.deletedAt) {
+              item.append(onceElement(el, id, m, m.senderId === uid));
             } else if (m.type === 'audio' && !m.deletedAt) {
               item.append(voiceElement(id, m.media));
             } else if (m.type === 'file' && !m.deletedAt) {
@@ -180,6 +185,7 @@ export function roomScreens() {
       document.addEventListener('visibilitychange', seen);
       el.cleanup = () => {
         quiet();
+        closeSheet();
         cancelVoice();
         pauseVoices();
         stop(); stopMember(); stopStatus(); stopTyping();
