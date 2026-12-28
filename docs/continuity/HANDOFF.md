@@ -5,10 +5,10 @@ This document transfers verified project context between Claude accounts.
 Latest Handoff
 
 - Date: 2026-12-28
-- From: CCS Setup Session
+- From: CCS Documentation Verification
 - Next Account: Claude A
 - Branch: main
-- Status: CCS documentation foundation prepared.
+- Status: All six CCS documentation files are present and their contents have been reviewed.
 - Application Code Changed: No.
 - Tests Executed: No.
 - Android Build Executed: No.
@@ -18,28 +18,31 @@ Work Completed
 - Repository joyy-pip/Base-ChatPlus identified.
 - Repository visibility confirmed as Public.
 - Default branch confirmed as main.
-- Selected application, backend, Firebase, and CI files inspected.
-- CCS documentation prepared.
+- Selected application, backend, Firebase, and CI files inspected during the initial structural audit.
+- All six continuity documents verified on the main branch.
+- Documentation consistency issues identified.
 
 Current Task
 
-Install and verify the six CCS documentation files in the repository.
+Begin the manual handoff workflow with Claude Account A, then establish a verified CHATPLUS Core feature checklist.
+
+Do not assume any application feature is complete without inspecting its implementation and evidence.
 
 Next Actions
 
-1. Read PROJECT_STATE.md.
-2. Read TASK_BOARD.md.
-3. Read DECISIONS.md.
-4. Read ACCOUNT_ROLES.md.
-5. Inspect the latest GitHub commit.
-6. Confirm the current state of CHATPLUS Core.
-7. Continue only the next unfinished task.
+1. Read README.md.
+2. Read all files in docs/continuity/.
+3. Inspect the latest GitHub commit and relevant source files.
+4. Confirm the current state of CHATPLUS Core.
+5. Establish the verified Core feature checklist in CORE-001.
+6. Continue only the next unfinished task on TASK_BOARD.md.
 
 HANDOFF PROMPT
 
 You are taking over the existing CHATPLUS Android application.
 
 Repository:
+
 https://github.com/joyy-pip/Base-ChatPlus
 
 Before doing anything:
