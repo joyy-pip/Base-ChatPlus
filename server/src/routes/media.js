@@ -2,10 +2,12 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, readdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import express, { Router } from 'express';
+import { uploadQuota } from '../middleware/quota.js';
 import { rateLimit } from 'express-rate-limit';
 import { imageType } from '../validation/image.js';
 
 const isWebm = (buf) => buf.subarray(0, 4).equals(Buffer.from([0x1a, 0x45, 0xdf, 0xa3]));
+const quota = uploadQuota();
 const fail = (res, status, message) => res.status(status).json({ error: { code: 'media', message } });
 
 export function mediaRouter({ db, auth, uploadDir }) {
@@ -19,7 +21,7 @@ export function mediaRouter({ db, auth, uploadDir }) {
   };
   const raw = express.raw({ type: ['image/jpeg', 'image/png', 'image/webp', 'application/octet-stream', 'audio/webm', 'video/webm'], limit: '25mb' });
 
-  router.post('/', rateLimit({ windowMs: 60_000, limit: 20 }), auth, member, raw, async (req, res) => {
+  router.post('/', rateLimit({ windowMs: 60_000, limit: 20 }), auth, member, quota, raw, async (req, res) => {
     const isImage = req.is(['image/jpeg', 'image/png', 'image/webp']);
     if (!Buffer.isBuffer(req.body) || !req.body.length || (isImage && !imageType(req.body))) {
       return fail(res, 400, 'Berkas tidak valid');

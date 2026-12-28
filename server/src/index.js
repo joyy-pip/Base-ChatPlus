@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { cert, initializeApp } from 'firebase-admin/app';
 import { getDatabase } from 'firebase-admin/database';
 import { getMessaging } from 'firebase-admin/messaging';
+import { syncFriends } from './services/friends.js';
 import { cleanupStories } from './services/stories.js';
 import { notifyCall, notifyMessage } from './services/notify.js';
 import { getAuth } from 'firebase-admin/auth';
@@ -22,7 +23,11 @@ getFirestore().collection('chats').where('updatedAt', '>', new Date()).onSnapsho
 }, report);
 getDatabase().ref('calls').on('child_added', (s) => notifyCall(getFirestore(), send, s.key, s.val()).catch(report), report);
 
-const app = createApp({ db: getFirestore(), verifyToken: (token) => getAuth().verifyIdToken(token) });
+const setFriends = (a, b, on) => getDatabase().ref().update({ [`friends/${a}/${b}`]: on || null, [`friends/${b}/${a}`]: on || null });
+getFirestore().collection('chats').get()
+  .then((snap) => Promise.all(snap.docs.map((d) => syncFriends(getFirestore(), setFriends, ...d.get('memberIds')))))
+  .catch((e) => console.error('Sinkron teman gagal:', e.message));
+const app = createApp({ setFriends, db: getFirestore(), verifyToken: (token) => getAuth().verifyIdToken(token) });
 const port = process.env.PORT ?? process.env.SERVER_PORT ?? 3000;
 app.listen(port, () => console.log(`CHATPLUS API di port ${port}`));
 

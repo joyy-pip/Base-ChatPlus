@@ -43,3 +43,7 @@ test('penghitung lawan hanya boleh naik satu', async () => {
 test('pemilik boleh mengosongkan', async () => {
   await assertSucceeds(updateDoc(doc(as('bob'), 'chats/alice_bob/members/bob'), { unreadCount: 0 }));
 });
+test('yang diblokir tidak bisa mengirim', async () => {
+  await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'users/bob/blocks/alice'), { x: 1 }));
+  await assertFails(send('alice', msg()));
+});

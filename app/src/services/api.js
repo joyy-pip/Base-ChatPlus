@@ -122,3 +122,10 @@ export function uploadStory(token, file, caption, onProgress) {
     xhr.send(file);
   });
 }
+
+export async function safety(token, path, method, body) {
+  const res = await fetch(`${API_URL}/v1/${path}`, {
+    method, headers: { ...headers(token), 'Content-Type': 'application/json' }, body: body && JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error('Aksi gagal');
+}

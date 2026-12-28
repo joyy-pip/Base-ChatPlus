@@ -16,6 +16,7 @@ import { startCall } from '../calls/call.js';
 import { onceElement } from './once.js';
 import { closeSheet, onLongPress, showActions, showAttach, showPhoto } from './actions.js';
 import { iconButton, setIcon } from '../../design/icons.js';
+import { roomMenu } from './roomMenu.js';
 import { syncChildren } from './syncChildren.js';
 import { messageStatus } from './status.js';
 
@@ -36,7 +37,9 @@ export function roomScreens() {
       const partner = id.split('_').find((x) => x !== uid);
       header.append(iconButton('back', 'Kembali', back), title,
         iconButton('phone', 'Telepon', () => startCall(uid, partner, name, false)),
-        iconButton('video', 'Video call', () => startCall(uid, partner, name, true)));
+        iconButton('video', 'Video call', () => startCall(uid, partner, name, true)),
+        button('⋮', () => roomMenu(el, partner)));
+      header.lastElementChild.className = 'icon-button';
       let status = null;
       let typing = false;
       let idle = null;

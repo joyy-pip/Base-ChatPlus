@@ -2,11 +2,13 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, unlink, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import express, { Router } from 'express';
+import { uploadQuota } from '../middleware/quota.js';
 import { rateLimit } from 'express-rate-limit';
 import { FieldValue } from 'firebase-admin/firestore';
 import { partnersOf } from '../services/stories.js';
 import { imageType } from '../validation/image.js';
 
+const quota = uploadQuota();
 const fail = (res, status, message) => res.status(status).json({ error: { code: 'story', message } });
 const TYPES = ['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm', 'video/3gpp', 'video/quicktime'];
 const isVideo = (buf) => buf.toString('ascii', 4, 8) === 'ftyp' || buf.subarray(0, 4).equals(Buffer.from([0x1a, 0x45, 0xdf, 0xa3]));
@@ -16,7 +18,7 @@ export function storiesRouter({ db, auth, uploadDir }) {
   const folder = resolve(uploadDir, 'stories');
   const raw = express.raw({ type: TYPES, limit: '50mb' });
 
-  router.post('/', auth, rateLimit({ windowMs: 60_000, limit: 10 }), raw, async (req, res) => {
+  router.post('/', auth, rateLimit({ windowMs: 60_000, limit: 10 }), quota, raw, async (req, res) => {
     const type = req.headers['content-type']?.split(';')[0];
     const data = req.body;
     const image = type?.startsWith('image/');

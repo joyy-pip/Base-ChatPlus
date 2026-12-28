@@ -5,9 +5,20 @@ service cloud.firestore {
       return request.auth != null
         && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.memberIds;
     }
+    function other(chatId) {
+      let m = get(/databases/$(database)/documents/chats/$(chatId)).data.memberIds;
+      return m[0] == request.auth.uid ? m[1] : m[0];
+    }
+    function notBlocked(chatId) {
+      return !exists(/databases/$(database)/documents/users/$(other(chatId))/blocks/$(request.auth.uid))
+        && !exists(/databases/$(database)/documents/users/$(request.auth.uid)/blocks/$(other(chatId)));
+    }
+    match /users/{uid}/blocks/{target} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+    }
     match /chats/{chatId} {
       allow read: if request.auth != null && request.auth.uid in resource.data.memberIds;
-      allow update: if request.auth != null && request.auth.uid in resource.data.memberIds
+      allow update: if request.auth != null && request.auth.uid in resource.data.memberIds && notBlocked(chatId)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastMessage', 'updatedAt'])
         && request.resource.data.updatedAt == request.time;
 
@@ -25,7 +36,7 @@ service cloud.firestore {
       }
       match /messages/{messageId} {
         allow read: if isMember(chatId);
-        allow create: if isMember(chatId)
+        allow create: if isMember(chatId) && notBlocked(chatId)
           && request.resource.data.keys().hasOnly(['senderId', 'type', 'text', 'createdAt', 'replyTo', 'media'])
           && request.resource.data.senderId == request.auth.uid
           && (request.resource.data.type == 'text'

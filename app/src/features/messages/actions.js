@@ -107,3 +107,5 @@ function openLive(host, onFile) {
   openSheet(host, camera.element);
   stop = camera.close;
 }
+
+export const showMenu = (host, ...buttons) => { openSheet(host, ...buttons); };

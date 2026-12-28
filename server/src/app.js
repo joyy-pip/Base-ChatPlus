@@ -6,9 +6,10 @@ import { chatsRouter } from './routes/chats.js';
 import { mediaRouter } from './routes/media.js';
 import { devicesRouter } from './routes/devices.js';
 import { storiesRouter } from './routes/stories.js';
+import { safetyRouter } from './routes/safety.js';
 import { profileRouter } from './routes/profile.js';
 
-export function createApp({ db, verifyToken, uploadDir = 'uploads' }) {
+export function createApp({ db, verifyToken, uploadDir = 'uploads', setFriends = async () => {} }) {
   const app = express();
   app.set('trust proxy', 'loopback');
   app.use(cors({ origin: ['https://localhost', 'http://localhost:5173'] }));
@@ -16,10 +17,11 @@ export function createApp({ db, verifyToken, uploadDir = 'uploads' }) {
   app.get('/health', (req, res) => res.json({ ok: true }));
   app.use('/v1/profile', profileRouter({ db, auth: requireAuth(verifyToken) }));
   app.use('/v1/avatar', avatarRouter({ db, auth: requireAuth(verifyToken), uploadDir }));
-  app.use('/v1/chats', chatsRouter({ db, auth: requireAuth(verifyToken) }));
+  app.use('/v1/chats', chatsRouter({ db, setFriends, auth: requireAuth(verifyToken) }));
   app.use('/v1/chats/:chatId/media', mediaRouter({ db, auth: requireAuth(verifyToken), uploadDir }));
   app.use('/v1/devices', devicesRouter({ db, auth: requireAuth(verifyToken) }));
   app.use('/v1/stories', storiesRouter({ db, auth: requireAuth(verifyToken), uploadDir }));
+  app.use('/v1', safetyRouter({ db, auth: requireAuth(verifyToken), setFriends }));
   app.use((err, req, res, next) => {
     const status = err.status ?? 500;
     if (status === 500) console.error(err);

@@ -7,6 +7,7 @@ let env;
 const node = (uid) => ref(env.authenticatedContext(uid).database(), 'calls/bob');
 beforeAll(async () => {
   env = await initializeTestEnvironment({ projectId: 'demo-chatplus', database: { rules: readFileSync('database.rules.json', 'utf8') } });
+  await env.withSecurityRulesDisabled((ctx) => set(ref(ctx.database(), 'friends/bob/alice'), true));
 });
 afterAll(() => env?.cleanup());
 
