@@ -21,4 +21,7 @@ export function watchMessages(chatId, count, onData, onError) {
   }, onError);
 }
 
-export const markRead = (chatId, uid) => updateDoc(doc(db, 'chats', chatId, 'members', uid), { unreadCount: 0 }).catch(() => {});
+export const markRead = (chatId, uid) => updateDoc(doc(db, 'chats', chatId, 'members', uid), { unreadCount: 0, lastReadAt: serverTimestamp(), lastDeliveredAt: serverTimestamp() }).catch(() => {});
+
+export const watchMember = (chatId, uid, onData) =>
+  onSnapshot(doc(db, 'chats', chatId, 'members', uid), (snap) => onData(snap.data()), () => {});

@@ -1,11 +1,14 @@
 import { back, navigate } from '../../core/router.js';
 import { button } from '../../design/components/button.js';
 import { currentUser } from '../auth/authService.js';
-import { markRead, sendMessage, watchMessages } from './messageService.js';
+import { markRead, sendMessage, watchMember, watchMessages } from './messageService.js';
 
 let chat = null;
 export function openRoom(next) { chat = next; navigate('room'); }
 
+import { messageStatus } from './status.js';
+
+const ticks = { pending: '🕓', sent: '✓', delivered: '✓✓', read: '✓✓' };
 const make = (tag, className, text = '') => Object.assign(document.createElement(tag), { className, textContent: text });
 const clock = (stamp) => stamp?.toDate().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) ?? '';
 
@@ -34,6 +37,16 @@ export function roomScreens() {
       let stop = () => {};
       let lastSeen = '';
       let older = false;
+      let other = null;
+      const paint = () => {
+        for (const { m, tick } of marks) {
+          const state = messageStatus(m, other);
+          tick.textContent = ticks[state];
+          tick.className = 'tick ' + state;
+        }
+      };
+      let marks = [];
+      const stopMember = watchMember(id, id.split('_').find((x) => x !== uid), (data) => { other = data; paint(); });
       const load = () => {
         stop();
         stop = watchMessages(id, count, (messages) => {
@@ -41,9 +54,16 @@ export function roomScreens() {
           const atBottom = fromBottom - list.clientHeight < 80;
           const last = messages.at(-1);
           const isNew = last && last.id !== lastSeen;
+          marks = [];
           const items = messages.map((m) => {
             const item = make('div', m.senderId === uid ? 'bubble mine' : 'bubble', m.text);
-            item.append(make('small', '', m.pending ? 'mengirim...' : clock(m.createdAt)));
+            const meta = make('small', '', clock(m.createdAt));
+            if (m.senderId === uid) {
+              const tick = make('span', 'tick');
+              meta.append(tick);
+              marks.push({ m, tick });
+            }
+            item.append(meta);
             return item;
           });
           if (messages.length >= count) {
@@ -53,13 +73,14 @@ export function roomScreens() {
           if (!older && (atBottom || (isNew && last.senderId === uid))) list.scrollTop = list.scrollHeight;
           else list.scrollTop = list.scrollHeight - fromBottom;
           older = false;
-          if (isNew) {
+          paint();
+          if (isNew && document.visibilityState === 'visible') {
             lastSeen = last.id;
             markRead(id, uid);
           }
         }, () => { list.textContent = 'Gagal memuat pesan'; });
       };
-      el.cleanup = () => stop();
+      el.cleanup = () => { stop(); stopMember(); };
       load();
       return el;
     },

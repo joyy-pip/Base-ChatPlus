@@ -1,4 +1,4 @@
-import { collection, doc, getDoc, onSnapshot, orderBy, query, where } from 'firebase/firestore';
+import { collection, doc, getDoc, onSnapshot, orderBy, query, serverTimestamp, updateDoc, where } from 'firebase/firestore';
 import { db } from '../../services/firebase.js';
 
 export function watchChats(uid, onData, onError) {
@@ -14,6 +14,9 @@ export function watchChats(uid, onData, onError) {
           getDoc(doc(db, 'users', other)),
           getDoc(doc(db, 'chats', chat.id, 'members', uid)),
         ]);
+        if (member.data()?.unreadCount > 0 && data.lastMessage?.senderId !== uid) {
+          updateDoc(member.ref, { lastDeliveredAt: serverTimestamp() }).catch(() => {});
+        }
         return {
           id: chat.id,
           name: user.data()?.displayName ?? 'Pengguna',

@@ -56,3 +56,6 @@ h1 { font-family: Bangers, cursive; font-weight: 400; letter-spacing: 2px; text-
 .bubble { flex-shrink: 0; align-self: flex-start; max-width: 80%; padding: 10px 14px; background: var(--card); border: 3px solid var(--border); border-radius: 18px 18px 18px 2px; box-shadow: 4px 4px 0 var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
 .bubble.mine { align-self: flex-end; background: var(--bubble-out); border-radius: 18px 18px 2px 18px; }
 .bubble small { display: block; text-align: right; font-size: 11px; opacity: .7; }
+.tick { margin-left: 6px; font-weight: 700; }
+.tick.read { color: #1C7ED6; }
+@media (prefers-color-scheme: dark) { .tick.read { color: #74C0FC; } }
