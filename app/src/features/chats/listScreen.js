@@ -5,12 +5,14 @@ import { input } from '../../design/components/input.js';
 import { spinner } from '../../design/components/spinner.js';
 import { currentUser } from '../auth/authService.js';
 import { watchChats } from './chatService.js';
+import { openRoom } from '../messages/roomScreen.js';
 import { filterChats } from './filterChats.js';
 
 const make = (tag, className, text = '') => Object.assign(document.createElement(tag), { className, textContent: text });
 
 function row(chat) {
   const el = make('li', 'chat-row');
+  el.addEventListener('click', () => openRoom(chat));
   const info = make('div', 'chat-info');
   info.append(make('strong', '', chat.name), make('span', '', chat.last));
   el.append(make('span', 'chat-initial', chat.name.charAt(0).toUpperCase()), info,

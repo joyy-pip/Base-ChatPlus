@@ -1,12 +1,12 @@
 import { initializeApp } from 'firebase/app';
 import { connectAuthEmulator, indexedDBLocalPersistence, initializeAuth } from 'firebase/auth';
-import { connectFirestoreEmulator, getFirestore } from 'firebase/firestore';
+import { connectFirestoreEmulator, initializeFirestore, persistentLocalCache } from 'firebase/firestore';
 import { connectStorageEmulator, getStorage } from 'firebase/storage';
 import { firebaseConfig } from './firebaseConfig.js';
 
 const app = initializeApp(firebaseConfig);
 export const auth = initializeAuth(app, { persistence: indexedDBLocalPersistence });
-export const db = getFirestore(app);
+export const db = initializeFirestore(app, { localCache: persistentLocalCache() });
 export const storage = getStorage(app);
 
 if (import.meta.env.VITE_USE_EMULATOR === 'true') {
