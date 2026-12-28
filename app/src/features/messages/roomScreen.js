@@ -15,6 +15,7 @@ import { liveElement, pauseLive } from './live.js';
 import { startCall } from '../calls/call.js';
 import { onceElement } from './once.js';
 import { closeSheet, onLongPress, showActions, showAttach, showPhoto } from './actions.js';
+import { syncChildren } from './syncChildren.js';
 import { messageStatus } from './status.js';
 
 const ticks = { pending: '🕓', sent: '✓', delivered: '✓✓', read: '✓✓' };
@@ -114,10 +115,12 @@ export function roomScreens() {
         }
       });
       field.addEventListener('input', () => { action.textContent = field.value.trim() ? '➤' : '🎤'; });
+      action.addEventListener('pointerdown', (e) => e.preventDefault());
       footer.append(attach, field, action);
       el.append(header, list, replyBar, footer);
 
       let count = 30;
+      const built = new Map();
       let stop = () => {};
       let lastSeen = '';
       let older = false;
@@ -140,6 +143,12 @@ export function roomScreens() {
           const isNew = last && last.id !== lastSeen;
           marks = [];
           const items = messages.map((m) => {
+            const sig = JSON.stringify([m.text, Boolean(m.deletedAt), m.reactions ?? null, m.pending, Boolean(m.openedAt), m.createdAt?.seconds, m.id === last.id]);
+            const hit = built.get(m.id);
+            if (hit?.sig === sig) {
+              if (hit.mark) marks.push(hit.mark);
+              return hit.item;
+            }
             const item = make('div', m.senderId === uid ? 'bubble mine' : 'bubble');
             if (m.replyTo && !m.deletedAt) item.append(make('span', 'quote', m.replyTo.text));
             if (m.type === 'image' && !m.deletedAt) {
@@ -172,14 +181,15 @@ export function roomScreens() {
               marks.push({ m, tick });
             }
             item.append(meta);
+            built.set(m.id, { sig, item, mark: m.senderId === uid ? marks.at(-1) : null });
             return item;
           });
           if (messages.length >= count) {
             items.unshift(button('Pesan lama', () => { count += 30; older = true; load(); }));
           }
-          list.replaceChildren(...(items.length ? items : [make('p', '', 'Belum ada pesan')]));
-          if (!older && (atBottom || (isNew && last.senderId === uid))) list.scrollTop = list.scrollHeight;
-          else list.scrollTop = list.scrollHeight - fromBottom;
+          syncChildren(list, items.length ? items : [make('p', '', 'Belum ada pesan')]);
+          if (older) list.scrollTop = list.scrollHeight - fromBottom;
+          else if (atBottom || (isNew && last.senderId === uid)) list.scrollTop = list.scrollHeight;
           older = false;
           paint();
           if (isNew && document.visibilityState === 'visible') {

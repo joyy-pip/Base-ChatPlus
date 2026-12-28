@@ -93,3 +93,5 @@ h1 { font-family: Bangers, cursive; font-weight: 400; letter-spacing: 2px; text-
 .call video.local { position: absolute; right: 36px; top: 120px; width: 96px; border: 3px solid var(--border); border-radius: 12px; }
 .call video.audio { width: 1px; height: 1px; flex: none; opacity: 0; border: 0; }
 .call-actions { width: 100%; margin-top: auto; }
+.messages { overflow-anchor: auto; overscroll-behavior: contain; }
+.messages .photo { width: 220px; height: 260px; }
