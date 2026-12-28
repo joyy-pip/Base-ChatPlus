@@ -2,6 +2,7 @@ import { button } from '../../design/components/button.js';
 import { watchChats } from '../chats/chatService.js';
 import { deleteMedia } from '../../services/api.js';
 import { currentUser } from '../auth/authService.js';
+import { liveCamera } from './live.js';
 import { pickDocument, pickPhoto } from './photo.js';
 import { deleteMessage, react, sendMessage } from './messageService.js';
 
@@ -72,6 +73,7 @@ export function showAttach(host, onFile) {
   const choose = (camera) => () => { closeSheet(); pickPhoto(camera, onFile); };
   openSheet(host, button('📷 Kamera', choose(true)), button('🖼️ Galeri', choose(false)),
     button('1️⃣ Foto sekali lihat', () => { closeSheet(); pickPhoto(false, (file) => onFile(file, 'once')); }),
+    button('✨ Foto live', () => openLive(host, onFile)),
     button('📄 Dokumen', () => { closeSheet(); pickDocument((file) => onFile(file, true)); }));
 }
 
@@ -97,4 +99,10 @@ export function onLongPress(el, fn) {
 export function showOnce(host, src, onClose) {
   showPhoto(host, src);
   stop = onClose;
+}
+
+function openLive(host, onFile) {
+  const camera = liveCamera((blob) => { closeSheet(); onFile(blob, 'live'); });
+  openSheet(host, camera.element);
+  stop = camera.close;
 }

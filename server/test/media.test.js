@@ -60,3 +60,9 @@ test('hanya pengirim yang bisa menghapus berkas', async () => {
   await del('alice').expect(204);
   await request(app).get(`${url}/${body.mediaId}`).set('Authorization', 'Bearer bob').expect(404);
 });
+
+test('foto live: video webm diterima, isi lain ditolak', async () => {
+  const send = (data) => request(app).post(url).set('Authorization', 'Bearer alice').set('Content-Type', 'video/webm').send(data);
+  await send(Buffer.from('bukan video')).expect(400);
+  await send(Buffer.from([0x1a, 0x45, 0xdf, 0xa3, 1])).expect(201);
+});

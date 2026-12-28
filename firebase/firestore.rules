@@ -36,6 +36,7 @@ service cloud.firestore {
                   && request.resource.data.media.size is number)
               || (request.resource.data.type == 'audio' && request.resource.data.media.id is string
                   && request.resource.data.media.duration is number)
+              || (request.resource.data.type == 'live' && request.resource.data.media.id is string)
               || (request.resource.data.type == 'once' && request.resource.data.media.id is string))
           && request.resource.data.text is string
           && request.resource.data.text.size() >= 1

@@ -17,14 +17,14 @@ export function mediaRouter({ db, auth, uploadDir }) {
     req.folder = join(uploadDir, 'media', chatId);
     next();
   };
-  const raw = express.raw({ type: ['image/jpeg', 'image/png', 'image/webp', 'application/octet-stream', 'audio/webm'], limit: '25mb' });
+  const raw = express.raw({ type: ['image/jpeg', 'image/png', 'image/webp', 'application/octet-stream', 'audio/webm', 'video/webm'], limit: '25mb' });
 
   router.post('/', rateLimit({ windowMs: 60_000, limit: 20 }), auth, member, raw, async (req, res) => {
     const isImage = req.is(['image/jpeg', 'image/png', 'image/webp']);
     if (!Buffer.isBuffer(req.body) || !req.body.length || (isImage && !imageType(req.body))) {
       return fail(res, 400, 'Berkas tidak valid');
     }
-    if (req.is('audio/webm') && !isWebm(req.body)) return fail(res, 400, 'Berkas tidak valid');
+    if (req.is(['audio/webm', 'video/webm']) && !isWebm(req.body)) return fail(res, 400, 'Berkas tidak valid');
     const mediaId = randomUUID();
     await mkdir(req.folder, { recursive: true });
     const once = req.query.once === '1' && imageType(req.body);
