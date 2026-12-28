@@ -71,7 +71,7 @@ export function uploadMedia(token, chatId, file, onProgress) {
     xhr.setRequestHeader('ngrok-skip-browser-warning', '1');
     xhr.timeout = 180000;
     xhr.upload.onprogress = (e) => { if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100)); };
-    xhr.onload = () => (xhr.status === 201 ? resolve(JSON.parse(xhr.responseText).mediaId) : reject(new Error('Foto gagal dikirim')));
+    xhr.onload = () => (xhr.status === 201 ? resolve(JSON.parse(xhr.responseText).mediaId) : reject(new Error('Berkas gagal dikirim')));
     xhr.onerror = xhr.ontimeout = () => reject(new Error('Tidak bisa menghubungi server'));
     xhr.send(file);
   });

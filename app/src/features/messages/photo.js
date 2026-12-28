@@ -13,6 +13,17 @@ export function photoElement(chatId, mediaId) {
   return img;
 }
 
+export function pickDocument(onFile) {
+  const field = Object.assign(document.createElement('input'), { type: 'file' });
+  field.addEventListener('change', () => {
+    const file = field.files[0];
+    if (!file) return;
+    if (!file.size || file.size > 25 * 1024 * 1024) return alert('Berkas harus 1 byte sampai 25 MB');
+    onFile(file);
+  });
+  field.click();
+}
+
 export function pickPhoto(camera, onFile) {
   const field = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/jpeg,image/png,image/webp' });
   if (camera) field.capture = 'environment';

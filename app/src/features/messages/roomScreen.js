@@ -9,6 +9,7 @@ export function openRoom(next) { chat = next; navigate('room'); }
 import { setTyping, watchPresence, watchTyping } from '../../services/presence.js';
 import { presenceLabel } from '../../services/presenceLabel.js';
 import { photoElement, uploadPhotoMessage } from './photo.js';
+import { fileSize, openFile, safeName } from './file.js';
 import { onLongPress, showActions, showAttach, showPhoto } from './actions.js';
 import { messageStatus } from './status.js';
 
@@ -68,11 +69,12 @@ export function roomScreens() {
       });
       field.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });
       const footer = make('footer', 'composer');
-      const attach = button('+', () => showAttach(el, async (file) => {
+      const attach = button('+', () => showAttach(el, async (file, isDocument) => {
         attach.disabled = true;
         try {
-          const mediaId = await uploadPhotoMessage(id, file, (p) => { attach.textContent = p + '%'; });
-          sendMessage(id, uid, '📷 Foto', null, { id: mediaId }).catch(() => alert('Pesan gagal dikirim'));
+          const mediaId = await uploadPhotoMessage(id, isDocument ? file.slice(0, file.size, 'application/octet-stream') : file, (p) => { attach.textContent = p + '%'; });
+          const name = isDocument ? safeName(file.name) : null;
+          sendMessage(id, uid, name ? '📄 ' + name : '📷 Foto', null, { id: mediaId, ...(name && { name, size: file.size }) }).catch(() => alert('Pesan gagal dikirim'));
         } catch (error) {
           alert(error.message);
         } finally {
@@ -112,6 +114,11 @@ export function roomScreens() {
               const img = photoElement(id, m.media.id);
               img.addEventListener('click', () => { if (img.src) showPhoto(el, img.src); });
               item.append(img);
+            } else if (m.type === 'file' && !m.deletedAt) {
+              const card = make('span', 'file-card', m.text);
+              card.append(make('small', '', fileSize(m.media.size) + ' · ketuk untuk membuka'));
+              card.addEventListener('click', () => openFile(id, m.media).catch(() => alert('Gagal membuka berkas')));
+              item.append(card);
             } else {
               item.append(make('span', '', m.deletedAt ? '🚫 Pesan dihapus' : m.text));
             }

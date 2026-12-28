@@ -16,10 +16,13 @@ export function mediaRouter({ db, auth, uploadDir }) {
     req.folder = join(uploadDir, 'media', chatId);
     next();
   };
-  const raw = express.raw({ type: ['image/jpeg', 'image/png', 'image/webp'], limit: '25mb' });
+  const raw = express.raw({ type: ['image/jpeg', 'image/png', 'image/webp', 'application/octet-stream'], limit: '25mb' });
 
   router.post('/', rateLimit({ windowMs: 60_000, limit: 20 }), auth, member, raw, async (req, res) => {
-    if (!Buffer.isBuffer(req.body) || !imageType(req.body)) return fail(res, 400, 'Foto harus JPEG, PNG, atau WebP');
+    const isImage = req.is(['image/jpeg', 'image/png', 'image/webp']);
+    if (!Buffer.isBuffer(req.body) || !req.body.length || (isImage && !imageType(req.body))) {
+      return fail(res, 400, 'Berkas tidak valid');
+    }
     const mediaId = randomUUID();
     await mkdir(req.folder, { recursive: true });
     await writeFile(join(req.folder, mediaId), req.body);
@@ -30,7 +33,7 @@ export function mediaRouter({ db, auth, uploadDir }) {
     const { mediaId } = req.params;
     const data = /^[0-9a-f-]{36}$/.test(mediaId) ? await readFile(join(req.folder, mediaId)).catch(() => null) : null;
     if (!data) return fail(res, 404, 'Berkas tidak ada');
-    res.set('X-Content-Type-Options', 'nosniff').type(imageType(data)).send(data);
+    res.set('X-Content-Type-Options', 'nosniff').type(imageType(data) ?? 'application/octet-stream').send(data);
   });
   return router;
 }

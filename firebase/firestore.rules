@@ -29,7 +29,11 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly(['senderId', 'type', 'text', 'createdAt', 'replyTo', 'media'])
           && request.resource.data.senderId == request.auth.uid
           && (request.resource.data.type == 'text'
-              || (request.resource.data.type == 'image' && request.resource.data.media.id is string))
+              || (request.resource.data.type == 'image' && request.resource.data.media.id is string)
+              || (request.resource.data.type == 'file' && request.resource.data.media.id is string
+                  && request.resource.data.media.name is string
+                  && request.resource.data.media.name.size() <= 100
+                  && request.resource.data.media.size is number))
           && request.resource.data.text is string
           && request.resource.data.text.size() >= 1
           && request.resource.data.text.size() <= 4000

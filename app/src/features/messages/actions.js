@@ -1,6 +1,6 @@
 import { button } from '../../design/components/button.js';
 import { watchChats } from '../chats/chatService.js';
-import { pickPhoto } from './photo.js';
+import { pickDocument, pickPhoto } from './photo.js';
 import { deleteMessage, react, sendMessage } from './messageService.js';
 
 let sheet = null;
@@ -65,7 +65,8 @@ export function showActions({ host, chatId, uid, message, isLast, onReply, ancho
 
 export function showAttach(host, onFile) {
   const choose = (camera) => () => { closeSheet(); pickPhoto(camera, onFile); };
-  openSheet(host, button('📷 Kamera', choose(true)), button('🖼️ Galeri', choose(false)));
+  openSheet(host, button('📷 Kamera', choose(true)), button('🖼️ Galeri', choose(false)),
+    button('📄 Dokumen', () => { closeSheet(); pickDocument((file) => onFile(file, true)); }));
 }
 
 export function showPhoto(host, src) {

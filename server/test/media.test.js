@@ -27,3 +27,11 @@ test('hanya anggota yang bisa unggah dan unduh', async () => {
   const r = await request(app).get(`${url}/${body.mediaId}`).set('Authorization', 'Bearer eve');
   expect(r.status).toBe(403);
 });
+
+test('dokumen disajikan sebagai berkas biasa', async () => {
+  const { body } = await request(app).post(url).set('Authorization', 'Bearer alice')
+    .set('Content-Type', 'application/octet-stream').send(Buffer.from('<script>x</script>')).expect(201);
+  const r = await request(app).get(`${url}/${body.mediaId}`).set('Authorization', 'Bearer bob').expect(200);
+  expect(r.headers['content-type']).toBe('application/octet-stream');
+  expect(r.headers['x-content-type-options']).toBe('nosniff');
+});
