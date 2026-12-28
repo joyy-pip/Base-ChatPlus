@@ -1,9 +1,24 @@
 {
   "rules": {
-    "status": { "$uid": { ".read": "auth != null", ".write": "auth != null && auth.uid === $uid" } },
-    "typing": { "$chatId": {
-      ".read": "auth != null && $chatId.contains(auth.uid)",
-      "$uid": { ".write": "auth != null && auth.uid === $uid && $chatId.contains(auth.uid)" }
-    } }
+    "status": {
+      "$uid": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "typing": {
+      "$chatId": {
+        ".read": "auth != null && $chatId.contains(auth.uid)",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && $chatId.contains(auth.uid)"
+        }
+      }
+    },
+    "calls": {
+      "$callee": {
+        ".read": "auth != null && (auth.uid === $callee || data.child('callerId').val() === auth.uid)",
+        ".write": "auth != null && (auth.uid === $callee || (!data.exists() && newData.child('callerId').val() === auth.uid) || data.child('callerId').val() === auth.uid)"
+      }
+    }
   }
 }

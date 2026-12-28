@@ -12,6 +12,7 @@ import { listScreens } from './features/chats/listScreen.js';
 import { roomScreens } from './features/messages/roomScreen.js';
 import { setActive, startPresence } from './services/presence.js';
 import { closeSheet } from './features/messages/actions.js';
+import { callActive, watchCalls } from './features/calls/call.js';
 import { splashHtml } from './features/splash/splash.js';
 
 const root = document.querySelector('#root');
@@ -42,10 +43,13 @@ onChange((name) => {
   if (name === 'splash') root.innerHTML = splashHtml();
   else root.replaceChildren(screens[name]());
 });
-App.addListener('backButton', () => { if (!closeSheet() && !back()) App.exitApp(); });
+App.addListener('backButton', () => { if (callActive()) return; if (!closeSheet() && !back()) App.exitApp(); });
 navigate('splash', { reset: true });
 App.addListener('appStateChange', ({ isActive }) => setActive(isActive));
 watchUser((user) => {
-  if (user) startPresence(user.uid);
+  if (user) {
+    startPresence(user.uid);
+    watchCalls(user.uid);
+  }
   refresh();
 });

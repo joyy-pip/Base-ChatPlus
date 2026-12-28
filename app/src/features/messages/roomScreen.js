@@ -12,6 +12,7 @@ import { photoElement, uploadPhotoMessage } from './photo.js';
 import { fileSize, openFile, safeName } from './file.js';
 import { pauseVoices, startRecording, voiceElement } from './voice.js';
 import { liveElement, pauseLive } from './live.js';
+import { startCall } from '../calls/call.js';
 import { onceElement } from './once.js';
 import { closeSheet, onLongPress, showActions, showAttach, showPhoto } from './actions.js';
 import { messageStatus } from './status.js';
@@ -30,8 +31,10 @@ export function roomScreens() {
       const title = make('div', 'room-title');
       const subtitle = make('small', '');
       title.append(make('h1', '', name), subtitle);
-      header.append(button('‹', back), title);
       const partner = id.split('_').find((x) => x !== uid);
+      header.append(button('‹', back), title,
+        button('📞', () => startCall(uid, partner, name, false)),
+        button('🎥', () => startCall(uid, partner, name, true)));
       let status = null;
       let typing = false;
       let idle = null;
