@@ -10,6 +10,7 @@ import { setTyping, watchPresence, watchTyping } from '../../services/presence.j
 import { presenceLabel } from '../../services/presenceLabel.js';
 import { photoElement, uploadPhotoMessage } from './photo.js';
 import { fileSize, openFile, safeName } from './file.js';
+import { pauseVoices, startRecording, voiceElement } from './voice.js';
 import { onLongPress, showActions, showAttach, showPhoto } from './actions.js';
 import { messageStatus } from './status.js';
 
@@ -57,6 +58,7 @@ export function roomScreens() {
         const text = field.value.trim();
         if (!text) return;
         field.value = '';
+        action.textContent = '🎤';
         quiet();
         sendMessage(id, uid, text, replyTo).catch(() => alert('Pesan gagal dikirim'));
         setReply(null);
@@ -82,7 +84,29 @@ export function roomScreens() {
           attach.textContent = '+';
         }
       }));
-      footer.append(attach, field, button('➤', send));
+      let cancelVoice = () => {};
+      const sendVoice = async (blob, duration) => {
+        try {
+          const mediaId = await uploadPhotoMessage(id, blob, () => {});
+          await sendMessage(id, uid, '🎤 Voice note', null, { id: mediaId, duration });
+        } catch {
+          alert('Voice note gagal dikirim');
+        }
+      };
+      const action = button('🎤', async () => {
+        if (field.value.trim()) return send();
+        action.disabled = true;
+        try {
+          cancelVoice = await startRecording(footer, sendVoice);
+          if (!el.isConnected) cancelVoice();
+        } catch {
+          alert('Mikrofon tidak bisa dipakai. Cek izin aplikasi.');
+        } finally {
+          action.disabled = false;
+        }
+      });
+      field.addEventListener('input', () => { action.textContent = field.value.trim() ? '➤' : '🎤'; });
+      footer.append(attach, field, action);
       el.append(header, list, replyBar, footer);
 
       let count = 30;
@@ -114,6 +138,8 @@ export function roomScreens() {
               const img = photoElement(id, m.media.id);
               img.addEventListener('click', () => { if (img.src) showPhoto(el, img.src); });
               item.append(img);
+            } else if (m.type === 'audio' && !m.deletedAt) {
+              item.append(voiceElement(id, m.media));
             } else if (m.type === 'file' && !m.deletedAt) {
               const card = make('span', 'file-card', m.text);
               card.append(make('small', '', fileSize(m.media.size) + ' · ketuk untuk membuka'));
@@ -154,6 +180,8 @@ export function roomScreens() {
       document.addEventListener('visibilitychange', seen);
       el.cleanup = () => {
         quiet();
+        cancelVoice();
+        pauseVoices();
         stop(); stopMember(); stopStatus(); stopTyping();
         document.removeEventListener('visibilitychange', seen);
       };

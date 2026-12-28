@@ -77,3 +77,8 @@ h1 { font-family: Bangers, cursive; font-weight: 400; letter-spacing: 2px; text-
 .photo { display: block; width: 220px; max-width: 100%; min-height: 120px; object-fit: cover; border-radius: 10px; }
 .viewer { display: block; max-width: 100%; max-height: 65vh; margin: 0 auto 12px; }
 .file-card { display: block; }
+.composer[hidden] { display: none; }
+.composer.recording { grid-template-columns: 52px 1fr 52px; text-align: center; }
+.voice { display: block; min-width: 180px; }
+.voice .button { min-height: 44px; }
+.voice audio { width: 220px; max-width: 100%; }

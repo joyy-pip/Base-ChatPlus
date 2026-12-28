@@ -35,3 +35,11 @@ test('dokumen disajikan sebagai berkas biasa', async () => {
   expect(r.headers['content-type']).toBe('application/octet-stream');
   expect(r.headers['x-content-type-options']).toBe('nosniff');
 });
+
+test('voice note diterima dan bukan audio ditolak', async () => {
+  const send = (data) => request(app).post(url).set('Authorization', 'Bearer alice').set('Content-Type', 'audio/webm').send(data);
+  await send(Buffer.from('bukan audio')).expect(400);
+  const { body } = await send(Buffer.from([0x1a, 0x45, 0xdf, 0xa3, 1])).expect(201);
+  const r = await request(app).get(`${url}/${body.mediaId}`).set('Authorization', 'Bearer bob').expect(200);
+  expect(r.headers['content-type']).toBe('audio/webm');
+});
