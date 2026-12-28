@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "874992483096",
+    "firebase_url": "https://chatplus-dev-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "chatplus-dev",
+    "storage_bucket": "chatplus-dev.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:874992483096:android:036e5d0e8f8d8d0672bc6d",
+        "android_client_info": {
+          "package_name": "com.chatplus.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDN7zgk1xYsKt4d96a8jovV9aF22_UxlIo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

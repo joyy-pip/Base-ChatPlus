@@ -13,16 +13,25 @@ import { roomScreens } from './features/messages/roomScreen.js';
 import { setActive, startPresence } from './services/presence.js';
 import { closeSheet } from './features/messages/actions.js';
 import { callActive, watchCalls } from './features/calls/call.js';
+import { openRoom } from './features/messages/roomScreen.js';
+import { startPush, takePending } from './services/push.js';
 import { splashHtml } from './features/splash/splash.js';
 
 const root = document.querySelector('#root');
 let profile = null;
+
+function openPending() {
+  if (!profile) return;
+  const chat = takePending();
+  if (chat) openRoom(chat);
+}
 
 async function refresh() {
   const user = currentUser();
   try {
     profile = user ? await loadProfile(user.uid) : null;
     applySession({ user, profile, seenOnboarding: localStorage.getItem('seenOnboarding') === '1' });
+    openPending();
   } catch {
     root.replaceChildren(errorState('Gagal memuat profil. Periksa koneksi.', () => {
       root.replaceChildren(spinner());
@@ -50,6 +59,7 @@ watchUser((user) => {
   if (user) {
     startPresence(user.uid);
     watchCalls(user.uid);
+    startPush(openPending).catch(() => {});
   }
   refresh();
 });

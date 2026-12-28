@@ -43,3 +43,5 @@ public class MainActivity extends BridgeActivity {
     }
 }
 `);
+
+writeFileSync('android/app/google-services.json', readFileSync('google-services.json'));

@@ -4,6 +4,7 @@ import { requireAuth } from './middleware/auth.js';
 import { avatarRouter } from './routes/avatar.js';
 import { chatsRouter } from './routes/chats.js';
 import { mediaRouter } from './routes/media.js';
+import { devicesRouter } from './routes/devices.js';
 import { profileRouter } from './routes/profile.js';
 
 export function createApp({ db, verifyToken, uploadDir = 'uploads' }) {
@@ -16,6 +17,7 @@ export function createApp({ db, verifyToken, uploadDir = 'uploads' }) {
   app.use('/v1/avatar', avatarRouter({ db, auth: requireAuth(verifyToken), uploadDir }));
   app.use('/v1/chats', chatsRouter({ db, auth: requireAuth(verifyToken) }));
   app.use('/v1/chats/:chatId/media', mediaRouter({ db, auth: requireAuth(verifyToken), uploadDir }));
+  app.use('/v1/devices', devicesRouter({ db, auth: requireAuth(verifyToken) }));
   app.use((err, req, res, next) => {
     const status = err.status ?? 500;
     if (status === 500) console.error(err);

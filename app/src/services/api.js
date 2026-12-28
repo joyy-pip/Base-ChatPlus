@@ -91,3 +91,11 @@ export async function deleteMedia(token, chatId, mediaId) {
     headers: { Authorization: `Bearer ${token}`, 'ngrok-skip-browser-warning': '1' },
   });
 }
+
+export async function device(method, idToken, token) {
+  await fetch(`${API_URL}/v1/devices`, {
+    method,
+    headers: { Authorization: `Bearer ${idToken}`, 'Content-Type': 'application/json', 'ngrok-skip-browser-warning': '1' },
+    body: JSON.stringify({ token }),
+  });
+}
