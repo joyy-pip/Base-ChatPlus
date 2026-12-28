@@ -61,3 +61,12 @@ h1 { font-family: Bangers, cursive; font-weight: 400; letter-spacing: 2px; text-
 @media (prefers-color-scheme: dark) { .tick.read { color: #74C0FC; } }
 .room-title { min-width: 0; text-align: center; }
 .room-title small { display: block; min-height: 16px; font-size: 12px; color: #111111; }
+.sheet { position: absolute; inset: 0; display: flex; align-items: flex-end; background: rgba(0,0,0,.45); }
+.sheet-panel { width: 100%; max-height: 80%; overflow-y: auto; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); background: var(--card); border-top: 3px solid var(--border); }
+.sheet-panel .button { margin-bottom: 12px; }
+.reactions { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.reactions .button { padding: 0; background: var(--card); }
+.quote { display: block; margin-bottom: 4px; padding-left: 8px; border-left: 4px solid var(--accent); font-size: 13px; opacity: .8; }
+.reaction-line { display: block; }
+.reply-bar { display: none; grid-template-columns: 1fr 52px; gap: 12px; align-items: center; padding: 8px 16px; background: var(--card); border-top: 3px solid var(--border); }
+.reply-bar.open { display: grid; }

@@ -32,7 +32,19 @@ service cloud.firestore {
           && request.resource.data.text is string
           && request.resource.data.text.size() >= 1
           && request.resource.data.text.size() <= 4000
-          && request.resource.data.createdAt == request.time;
+          && request.resource.data.createdAt == request.time
+          && (!('replyTo' in request.resource.data)
+              || (request.resource.data.replyTo.text is string
+                  && request.resource.data.replyTo.text.size() <= 100));
+        allow update: if isMember(chatId) && (
+          (resource.data.senderId == request.auth.uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'deletedAt'])
+            && request.resource.data.text == ''
+            && request.resource.data.deletedAt == request.time)
+          || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reactions'])
+            && request.resource.data.reactions.diff(resource.data.get('reactions', {})).affectedKeys()
+                 .hasOnly([request.auth.uid])
+            && request.resource.data.reactions.get(request.auth.uid, '').size() <= 8));
       }
     }
     match /users/{uid} {

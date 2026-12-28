@@ -11,6 +11,7 @@ import { chatScreens } from './features/chats/newChat.js';
 import { listScreens } from './features/chats/listScreen.js';
 import { roomScreens } from './features/messages/roomScreen.js';
 import { setActive, startPresence } from './services/presence.js';
+import { closeSheet } from './features/messages/actions.js';
 import { splashHtml } from './features/splash/splash.js';
 
 const root = document.querySelector('#root');
@@ -41,7 +42,7 @@ onChange((name) => {
   if (name === 'splash') root.innerHTML = splashHtml();
   else root.replaceChildren(screens[name]());
 });
-App.addListener('backButton', () => { if (!back()) App.exitApp(); });
+App.addListener('backButton', () => { if (!closeSheet() && !back()) App.exitApp(); });
 navigate('splash', { reset: true });
 App.addListener('appStateChange', ({ isActive }) => setActive(isActive));
 watchUser((user) => {

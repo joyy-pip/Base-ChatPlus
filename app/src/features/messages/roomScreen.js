@@ -8,6 +8,7 @@ export function openRoom(next) { chat = next; navigate('room'); }
 
 import { setTyping, watchPresence, watchTyping } from '../../services/presence.js';
 import { presenceLabel } from '../../services/presenceLabel.js';
+import { showActions } from './actions.js';
 import { messageStatus } from './status.js';
 
 const ticks = { pending: '🕓', sent: '✓', delivered: '✓✓', read: '✓✓' };
@@ -40,12 +41,23 @@ export function roomScreens() {
       };
       const list = make('div', 'messages', 'Memuat...');
       const field = Object.assign(document.createElement('input'), { placeholder: 'Tulis pesan', maxLength: 4000 });
+      let replyTo = null;
+      const replyText = make('span', 'quote');
+      const replyBar = make('div', 'reply-bar');
+      const setReply = (m) => {
+        replyTo = m ? { text: m.text.slice(0, 100), senderId: m.senderId } : null;
+        replyText.textContent = replyTo?.text ?? '';
+        replyBar.classList.toggle('open', Boolean(m));
+        if (m) field.focus();
+      };
+      replyBar.append(replyText, button('×', () => setReply(null)));
       const send = () => {
         const text = field.value.trim();
         if (!text) return;
         field.value = '';
         quiet();
-        sendMessage(id, uid, text).catch(() => alert('Pesan gagal dikirim'));
+        sendMessage(id, uid, text, replyTo).catch(() => alert('Pesan gagal dikirim'));
+        setReply(null);
       };
       field.addEventListener('input', () => {
         if (!field.value) return quiet();
@@ -56,7 +68,7 @@ export function roomScreens() {
       field.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });
       const footer = make('footer', 'composer');
       footer.append(field, button('➤', send));
-      el.append(header, list, footer);
+      el.append(header, list, replyBar, footer);
 
       let count = 30;
       let stop = () => {};
@@ -81,7 +93,14 @@ export function roomScreens() {
           const isNew = last && last.id !== lastSeen;
           marks = [];
           const items = messages.map((m) => {
-            const item = make('div', m.senderId === uid ? 'bubble mine' : 'bubble', m.text);
+            const item = make('div', m.senderId === uid ? 'bubble mine' : 'bubble');
+            if (m.replyTo && !m.deletedAt) item.append(make('span', 'quote', m.replyTo.text));
+            item.append(make('span', '', m.deletedAt ? '🚫 Pesan dihapus' : m.text));
+            const marksLine = Object.values(m.reactions ?? {}).join(' ');
+            if (marksLine && !m.deletedAt) item.append(make('span', 'reaction-line', marksLine));
+            if (!m.deletedAt) {
+              item.addEventListener('click', () => showActions({ host: el, chatId: id, uid, message: m, isLast: m.id === last.id, onReply: setReply }));
+            }
             const meta = make('small', '', clock(m.createdAt));
             if (m.senderId === uid) {
               const tick = make('span', 'tick');
