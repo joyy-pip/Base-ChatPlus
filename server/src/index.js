@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { cert, initializeApp } from 'firebase-admin/app';
 import { getDatabase } from 'firebase-admin/database';
 import { getMessaging } from 'firebase-admin/messaging';
+import { cleanupStories } from './services/stories.js';
 import { notifyCall, notifyMessage } from './services/notify.js';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
@@ -31,3 +32,7 @@ if (existsSync('ngrok.json')) {
   const tunnel = await ngrok.forward({ addr: Number(port), authtoken, domain });
   console.log(`HTTPS: ${tunnel.url()}`);
 }
+
+const sweep = () => cleanupStories(getFirestore(), 'uploads/stories').catch((e) => console.error(e.message));
+sweep();
+setInterval(sweep, 3_600_000);

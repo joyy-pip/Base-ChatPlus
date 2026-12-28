@@ -7,6 +7,7 @@ import { iconButton } from '../../design/icons.js';
 import { currentUser } from '../auth/authService.js';
 import { openRoom } from '../messages/roomScreen.js';
 import { watchChats } from './chatService.js';
+import { addStory, loadStories, viewStories } from '../stories/stories.js';
 import { filterChats } from './filterChats.js';
 
 const make = (tag, className, text = '') => Object.assign(document.createElement(tag), { className, textContent: text });
@@ -22,12 +23,12 @@ function row(chat) {
   return el;
 }
 
-function story(label, letter, kind) {
+function story(label, letter, kind, onClick) {
   const el = make('button', `story ${kind}`);
   const ring = make('span', 'ring');
   ring.append(make('span', 'face', letter));
   el.append(ring, make('small', '', label));
-  el.addEventListener('click', () => alert('Story segera hadir'));
+  el.addEventListener('click', onClick);
   return el;
 }
 
@@ -71,7 +72,6 @@ export function listScreens() {
       let stop = () => {};
       const draw = () => {
         if (!chats) return;
-        stories.replaceChildren(story('Story Anda', '+', 'add'), ...chats.map((c) => story(c.name, initial(c.name), 'rgb')));
         const found = filterChats(chats, search.field.value).filter((c) => !unreadOnly || c.unread);
         list.replaceChildren(...found.map(row));
         body.replaceChildren(found.length ? list : make('p', '', chats.length ? 'Tidak ada chat' : 'Belum ada chat'));
@@ -85,7 +85,16 @@ export function listScreens() {
         if (label === 'Semua') chip.classList.add('on');
         filters.append(chip);
       }
+      const drawStories = async () => {
+        const add = story('Tambah', '+', 'add', () => addStory(drawStories));
+        if (!stories.childElementCount) stories.append(add);
+        const groups = await loadStories().catch(() => []);
+        groups.sort((a, b) => Number(b.mine) - Number(a.mine));
+        stories.replaceChildren(add, ...groups.map((g) => story(g.mine ? 'Story Anda' : g.name, initial(g.name),
+          g.stories.every((s) => s.viewed) && !g.mine ? 'seen' : 'rgb', () => viewStories(g, drawStories))));
+      };
       const load = () => {
+        drawStories();
         stop();
         body.replaceChildren(spinner());
         stop = watchChats(currentUser().uid, (data) => { chats = data; draw(); },

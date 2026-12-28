@@ -99,3 +99,26 @@ export async function device(method, idToken, token) {
     body: JSON.stringify({ token }),
   });
 }
+
+const headers = (token) => ({ Authorization: `Bearer ${token}`, 'ngrok-skip-browser-warning': '1' });
+
+export async function storyRequest(token, path = '', method = 'GET') {
+  const res = await fetch(`${API_URL}/v1/stories${path}`, { method, headers: headers(token) });
+  if (!res.ok) throw new Error('Story tidak bisa dimuat');
+  if (res.status === 204) return null;
+  return path.endsWith('/media') ? res.blob() : res.json();
+}
+
+export function uploadStory(token, file, caption, onProgress) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `${API_URL}/v1/stories?caption=${encodeURIComponent(caption)}`);
+    for (const [name, value] of Object.entries(headers(token))) xhr.setRequestHeader(name, value);
+    xhr.setRequestHeader('Content-Type', file.type);
+    xhr.timeout = 300000;
+    xhr.upload.onprogress = (e) => { if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100)); };
+    xhr.onload = () => (xhr.status === 201 ? resolve() : reject(new Error('Story gagal diunggah')));
+    xhr.onerror = xhr.ontimeout = () => reject(new Error('Tidak bisa menghubungi server'));
+    xhr.send(file);
+  });
+}

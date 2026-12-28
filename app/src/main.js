@@ -15,6 +15,7 @@ import { closeSheet } from './features/messages/actions.js';
 import { callActive, watchCalls } from './features/calls/call.js';
 import { openRoom } from './features/messages/roomScreen.js';
 import { startPush, takePending } from './services/push.js';
+import { closeStory } from './features/stories/stories.js';
 import { splashHtml } from './features/splash/splash.js';
 
 const root = document.querySelector('#root');
@@ -52,7 +53,7 @@ onChange((name) => {
   if (name === 'splash') root.innerHTML = splashHtml();
   else root.replaceChildren(screens[name]());
 });
-App.addListener('backButton', () => { if (callActive()) return; if (!closeSheet() && !back()) App.exitApp(); });
+App.addListener('backButton', () => { if (callActive()) return; if (!closeStory() && !closeSheet() && !back()) App.exitApp(); });
 navigate('splash', { reset: true });
 App.addListener('appStateChange', ({ isActive }) => setActive(isActive));
 watchUser((user) => {
