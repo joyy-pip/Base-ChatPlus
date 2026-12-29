@@ -13,6 +13,7 @@ import { filterChats } from './filterChats.js';
 import { closeSheet, onLongPress, showMenu } from '../messages/actions.js';
 import { arrange } from './arrange.js';
 import { setPref, watchPrefs } from './chatPrefs.js';
+import { fillAvatar } from '../avatar/avatar.js';
 
 const svg = (d) => '<svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="' + d + '"/></svg>';
 const PIN = svg('M9 3h6l-1 6 3 4H7l3-4zM12 13v8');
@@ -35,15 +36,19 @@ el.addEventListener('click', () => { if (!held) openRoom(chat); });
 if (chat.pinned) name.insertAdjacentHTML('beforeend', PIN);
 if (chat.muted) name.insertAdjacentHTML('beforeend', MUTED);
 info.append(name, make('span', '', chat.last));
-  el.append(make('span', 'chat-initial', initial(chat.name)), info,
+  const face = make('span', 'chat-initial', initial(chat.name));
+  if (chat.photoPath) fillAvatar(face, chat.uid);
+  el.append(face, info,
     make('span', chat.unread ? 'badge' : '', chat.unread ? String(chat.unread) : ''));
   return el;
 }
 
-function story(label, letter, kind, onClick) {
+function story(label, letter, kind, onClick, uid) {
   const el = make('button', `story ${kind}`);
   const ring = make('span', 'ring');
-  ring.append(make('span', 'face', letter));
+  const face = make('span', 'face', letter);
+  if (uid) fillAvatar(face, uid);
+  ring.append(face);
   el.append(ring, make('small', '', label));
   el.addEventListener('click', onClick);
   return el;
@@ -137,7 +142,7 @@ body.replaceChildren(...nodes);
         const groups = await loadStories().catch(() => []);
         groups.sort((a, b) => Number(b.mine) - Number(a.mine));
         stories.replaceChildren(add, ...groups.map((g) => story(g.mine ? 'Story Anda' : g.name, initial(g.name),
-          g.stories.every((s) => s.viewed) && !g.mine ? 'seen' : 'rgb', () => viewStories(g, drawStories))));
+          g.stories.every((s) => s.viewed) && !g.mine ? 'seen' : 'rgb', () => viewStories(g, drawStories), g.uid)));
       };
       const load = () => {
         drawStories();

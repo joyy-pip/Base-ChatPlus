@@ -1,6 +1,7 @@
 import { doc, updateDoc } from 'firebase/firestore';
 import { fetchAvatar, uploadAvatar } from '../../services/api.js';
 import { auth, db } from '../../services/firebase.js';
+import { forgetAvatar } from '../avatar/avatar.js';
 import { validatePhoto } from './validatePhoto.js';
 
 export function checkPhoto(file) {
@@ -11,6 +12,7 @@ export function checkPhoto(file) {
 export async function uploadPhoto(uid, file, onProgress) {
   checkPhoto(file);
   const { photoPath } = await uploadAvatar(await auth.currentUser.getIdToken(), file, onProgress);
+  forgetAvatar(uid);
   return photoPath;
 }
 

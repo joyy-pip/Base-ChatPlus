@@ -20,6 +20,8 @@ export function watchChats(uid, onData, onError) {
         return {
           id: chat.id,
           name: user.data()?.displayName ?? 'Pengguna',
+          uid: other,
+          photoPath: user.data()?.photoPath ?? null,
           last: data.lastMessage?.text ?? 'Belum ada pesan',
           unread: member.data()?.unreadCount ?? 0,
         };
