@@ -13,7 +13,15 @@ service cloud.firestore {
       return !exists(/databases/$(database)/documents/users/$(other(chatId))/blocks/$(request.auth.uid))
         && !exists(/databases/$(database)/documents/users/$(request.auth.uid)/blocks/$(other(chatId)));
     }
-    match /users/{uid}/blocks/{target} {
+    match /users/{uid}/chatPrefs/{chatId} {
+allow read: if request.auth != null && request.auth.uid == uid;
+allow create, update: if request.auth != null && request.auth.uid == uid
+&& request.resource.data.keys().hasOnly(['pinned', 'archived', 'muted'])
+&& request.resource.data.get('pinned', false) is bool
+&& request.resource.data.get('archived', false) is bool
+&& request.resource.data.get('muted', false) is bool;
+}
+match /users/{uid}/blocks/{target} {
       allow read: if request.auth != null && request.auth.uid == uid;
     }
     match /chats/{chatId} {

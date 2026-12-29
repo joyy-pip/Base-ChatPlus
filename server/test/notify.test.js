@@ -16,3 +16,12 @@ test('hanya penerima yang diberi tahu', async () => {
   expect(sent.map((m) => m.tokens)).toEqual([['token-bob-123']]);
   expect(sent[0].notification).toEqual({ title: 'Alice', body: 'halo' });
 });
+
+test('chat yang dibisukan tidak diberi notifikasi', async () => {
+await db.doc('devices/token-dodi-123').set({ uid: 'dodi' });
+await db.doc('users/dodi/chatPrefs/cici_dodi').set({ muted: true });
+const sent = [];
+const send = async (m) => { sent.push(m); return { responses: m.tokens.map(() => ({})) }; };
+await notifyMessage(db, send, 'cici_dodi', { memberIds: ['cici', 'dodi'], lastMessage: { senderId: 'cici', text: 'halo' } });
+expect(sent).toEqual([]);
+});

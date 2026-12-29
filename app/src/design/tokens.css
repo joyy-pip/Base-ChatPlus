@@ -165,3 +165,7 @@ h1 { font: 700 34px 'Cormorant Garamond', serif; text-shadow: none; }
 .story-view .button { margin: 0 0 8px; }
 .story-info { margin: 0; }
 .room-head { grid-template-columns: 40px 1fr 40px 40px 40px; gap: 4px; } .room-head .icon-button { width: 40px; }
+
+.chat-row { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.mark { width: 14px; height: 14px; margin-left: 6px; vertical-align: -2px; opacity: .7; }
+.archive-toggle { width: 100%; margin-bottom: 8px; }

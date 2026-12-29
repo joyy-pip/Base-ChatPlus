@@ -14,6 +14,8 @@ export async function notifyMessage(db, send, chatId, chat) {
   if (!last || last.text === 'Pesan dihapus' || !chat.memberIds.includes(last.senderId)) return;
   const name = await nameOf(db, last.senderId);
   for (const uid of chat.memberIds.filter((id) => id !== last.senderId)) {
+const pref = await db.doc(`users/${uid}/chatPrefs/${chatId}`).get();
+if (pref.get('muted') === true) continue;
     await push(db, send, uid, {
       notification: { title: name, body: last.text },
       data: { chatId, name },

@@ -10,15 +10,31 @@ import { openRoom } from '../messages/roomScreen.js';
 import { watchChats } from './chatService.js';
 import { addStory, loadStories, viewStories } from '../stories/stories.js';
 import { filterChats } from './filterChats.js';
+import { closeSheet, onLongPress, showMenu } from '../messages/actions.js';
+import { arrange } from './arrange.js';
+import { setPref, watchPrefs } from './chatPrefs.js';
+
+const svg = (d) => '<svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="' + d + '"/></svg>';
+const PIN = svg('M9 3h6l-1 6 3 4H7l3-4zM12 13v8');
+const MUTED = svg('M6 16V10a6 6 0 0 1 12 0v6zM10 20h4M3 3l18 18');
+
+let leaveArchive = () => false;
+export const closeArchive = () => leaveArchive();
 
 const make = (tag, className, text = '') => Object.assign(document.createElement(tag), { className, textContent: text });
 const initial = (name) => name.charAt(0).toUpperCase();
 
-function row(chat) {
-  const el = make('li', 'chat-row');
-  el.addEventListener('click', () => openRoom(chat));
+function row(chat, onHold) {
+const el = make('li', 'chat-row');
+let held = false;
+el.addEventListener('pointerdown', () => { held = false; });
+onLongPress(el, () => { held = true; onHold(chat); });
+el.addEventListener('click', () => { if (!held) openRoom(chat); });
   const info = make('div', 'chat-info');
-  info.append(make('strong', '', chat.name), make('span', '', chat.last));
+  const name = make('strong', '', chat.name);
+if (chat.pinned) name.insertAdjacentHTML('beforeend', PIN);
+if (chat.muted) name.insertAdjacentHTML('beforeend', MUTED);
+info.append(name, make('span', '', chat.last));
   el.append(make('span', 'chat-initial', initial(chat.name)), info,
     make('span', chat.unread ? 'badge' : '', chat.unread ? String(chat.unread) : ''));
   return el;
@@ -71,11 +87,40 @@ export function listScreens() {
       let chats = null;
       let unreadOnly = false;
       let stop = () => {};
+let stopPrefs = () => {};
+let prefs = {};
+let archivedView = false;
+leaveArchive = () => {
+if (!el.isConnected || !archivedView) return false;
+archivedView = false;
+draw();
+return true;
+};
+const hold = (chat) => {
+const toggle = (key, on, off) => button(chat[key] ? off : on, () => {
+closeSheet();
+setPref(currentUser().uid, chat.id, { [key]: !chat[key] }).catch(() => dialogs.alert('Aksi gagal'));
+});
+showMenu(el, toggle('pinned', 'Sematkan', 'Lepas sematan'),
+toggle('archived', 'Arsipkan', 'Keluarkan dari arsip'),
+toggle('muted', 'Bisukan', 'Bunyikan'));
+};
       const draw = () => {
         if (!chats) return;
-        const found = filterChats(chats, search.field.value).filter((c) => !unreadOnly || c.unread);
-        list.replaceChildren(...found.map(row));
-        body.replaceChildren(found.length ? list : make('p', '', chats.length ? 'Tidak ada chat' : 'Belum ada chat'));
+        const { visible, archivedCount } = arrange(filterChats(chats, search.field.value), prefs,
+{ archivedView, searching: Boolean(search.field.value.trim()) });
+const found = visible.filter((c) => !unreadOnly || c.unread);
+list.replaceChildren(...found.map((c) => row(c, hold)));
+const nodes = [found.length ? list : make('p', '', chats.length ? 'Tidak ada chat' : 'Belum ada chat')];
+if (archivedView || archivedCount) {
+const toggle = button(archivedView ? 'Kembali ke chat' : 'Diarsipkan (' + archivedCount + ')', () => {
+archivedView = !archivedView;
+draw();
+});
+toggle.classList.add('archive-toggle');
+nodes.unshift(toggle);
+}
+body.replaceChildren(...nodes);
       };
       for (const [label, unread] of [['Semua', false], ['Belum dibaca', true], ['Personal', false]]) {
         const chip = button(label, () => {
@@ -97,14 +142,16 @@ export function listScreens() {
       const load = () => {
         drawStories();
         stop();
-        body.replaceChildren(spinner());
+stopPrefs();
+body.replaceChildren(spinner());
+stopPrefs = watchPrefs(currentUser().uid, (data) => { prefs = data; draw(); });
         stop = watchChats(currentUser().uid, (data) => { chats = data; draw(); },
           () => body.replaceChildren(errorState('Gagal memuat chat', load)));
       };
       search.field.addEventListener('input', draw);
       el.append(head, search.el, stories, filters, body,
         iconButton('plus', 'Chat baru', () => navigate('newChat'), 'fab'), dock());
-      el.cleanup = () => stop();
+      el.cleanup = () => { stop(); stopPrefs(); closeSheet(); };
       load();
       return el;
     },
