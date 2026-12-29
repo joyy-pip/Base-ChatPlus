@@ -18,6 +18,7 @@ import { onceElement } from './once.js';
 import { closeSheet, onLongPress, showActions, showAttach, showPhoto } from './actions.js';
 import { iconButton, setIcon } from '../../design/icons.js';
 import { roomMenu } from './roomMenu.js';
+import { createMessageSearch } from './search.js';
 import { syncChildren } from './syncChildren.js';
 import { messageStatus } from './status.js';
 
@@ -37,7 +38,8 @@ export function roomScreens() {
       title.append(make('h1', '', name), subtitle);
       const partner = id.split('_').find((x) => x !== uid);
       header.append(iconButton('back', 'Kembali', back), title,
-        iconButton('phone', 'Telepon', () => startCall(uid, partner, name, false)),
+        iconButton('search', 'Cari di chat', () => search.open()),
+iconButton('phone', 'Telepon', () => startCall(uid, partner, name, false)),
         iconButton('video', 'Video call', () => startCall(uid, partner, name, true)),
         button('⋮', () => roomMenu(el, partner)));
       header.lastElementChild.className = 'icon-button';
@@ -123,6 +125,8 @@ export function roomScreens() {
       action.addEventListener('pointerdown', (e) => e.preventDefault());
       footer.append(attach, field, action);
       el.append(header, list, replyBar, footer);
+let shown = [];
+const search = createMessageSearch({ header, getMessages: () => shown, getItem: (mid) => built.get(mid)?.item });
 
       let count = 30;
       const built = new Map();
@@ -172,7 +176,7 @@ export function roomScreens() {
               card.addEventListener('click', () => openFile(id, m.media).catch(() => dialogs.alert('Gagal membuka berkas')));
               item.append(card);
             } else {
-              item.append(make('span', '', m.deletedAt ? '🚫 Pesan dihapus' : m.text));
+              item.append(make('span', 'msg-text', m.deletedAt ? '🚫 Pesan dihapus' : m.text));
             }
             const marksLine = Object.values(m.reactions ?? {}).join(' ');
             if (marksLine && !m.deletedAt) item.append(make('span', 'reaction-line', marksLine));
@@ -197,6 +201,8 @@ export function roomScreens() {
           else if (atBottom || (isNew && last.senderId === uid)) list.scrollTop = list.scrollHeight;
           older = false;
           paint();
+shown = messages;
+search.refresh();
           if (isNew && document.visibilityState === 'visible') {
             lastSeen = last.id;
             markRead(id, uid);

@@ -1,3 +1,4 @@
+import { closeSearch } from './features/messages/search.js';
 import { closeArchive } from './features/chats/listScreen.js';
 import { dialogs } from './dialog/index.js';
 import { App } from '@capacitor/app';
@@ -55,7 +56,7 @@ onChange((name) => {
   if (name === 'splash') root.innerHTML = splashHtml();
   else root.replaceChildren(screens[name]());
 });
-App.addListener('backButton', () => { if (dialogs.closeTop()) return; if (callActive()) return; if (!closeStory() && !closeSheet() && !closeArchive() && !back()) App.exitApp(); });
+App.addListener('backButton', () => { if (dialogs.closeTop()) return; if (callActive()) return; if (!closeStory() && !closeSheet() && !closeSearch() && !closeArchive() && !back()) App.exitApp(); });
 navigate('splash', { reset: true });
 App.addListener('appStateChange', ({ isActive }) => setActive(isActive));
 watchUser((user) => {
