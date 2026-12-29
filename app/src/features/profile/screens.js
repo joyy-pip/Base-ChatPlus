@@ -35,6 +35,7 @@ export function profileScreens({ getProfile, onProfileCreated }) {
           await onProfileCreated();
         },
         [link('Keluar', logout)]);
+      el.classList.add('profile');
       el.querySelector('.note').before(picker.el, progress);
       return el;
     },
@@ -73,6 +74,7 @@ export function profileScreens({ getProfile, onProfileCreated }) {
       about.value = data.about ?? '';
       about.maxLength = 139;
       el.querySelector('h1').after(avatar);
+      el.classList.add('profile');
       el.querySelector('.note').before(picker.el, progress);
       return el;
     },
