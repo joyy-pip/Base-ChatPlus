@@ -11,11 +11,19 @@ import { deleteMessage, react, sendMessage } from './messageService.js';
 let sheet = null;
 let preview = null;
 let stop = () => {};
+// Foto dan video ditutup seketika agar perlindungan layar tidak lepas saat masih terlihat.
+function dismiss(element) {
+  if (element.querySelector('.viewer, video')) return element.remove();
+  element.classList.add('closing');
+  setTimeout(() => element.remove(), 200);
+}
+
 export function closeSheet() {
   if (!sheet?.isConnected) return false;
   stop();
   stop = () => {};
-  sheet.remove();
+  dismiss(sheet);
+  sheet = null;
   return true;
 }
 

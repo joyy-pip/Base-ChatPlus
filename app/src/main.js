@@ -4,6 +4,7 @@ import { closeArchive } from './features/chats/listScreen.js';
 import { dialogs } from './dialog/index.js';
 import { App } from '@capacitor/app';
 import './design/tokens.css';
+import './design/motion.css';
 import { back, navigate, onChange } from './core/router.js';
 import { errorState } from './design/components/errorState.js';
 import { spinner } from './design/components/spinner.js';
@@ -52,10 +53,11 @@ const screens = {
   ...listScreens(),
   ...roomScreens(),
 };
-onChange((name) => {
+onChange((name, direction) => {
   root.firstElementChild?.cleanup?.();
   if (name === 'splash') root.innerHTML = splashHtml();
   else root.replaceChildren(screens[name]());
+  root.firstElementChild?.classList.add(`enter-${direction}`);
 });
 App.addListener('backButton', () => { if (dialogs.closeTop()) return; if (callActive()) return; if (!closeStory() && !closeSheet() && !closeSearch() && !closeArchive() && !back()) App.exitApp(); });
 navigate('splash', { reset: true });

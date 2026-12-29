@@ -1,0 +1,27 @@
+/* Gerak halus: hanya transform dan opacity supaya ringan di HP */
+:root { --ease: cubic-bezier(.22, 1, .36, 1); }
+html, body { overflow-x: clip; }
+/* Isi layar yang digerakkan, bukan pembungkusnya, agar navbar tetap diam */
+.enter-forward > :not(.dock, .fab, .sheet) { animation: from-right .34s var(--ease) backwards; }
+.enter-back > :not(.dock, .fab, .sheet) { animation: from-left .34s var(--ease) backwards; }
+.enter-fade > :not(.dock, .fab, .sheet) { animation: rise .42s var(--ease) backwards; }
+.sheet { animation: fade .24s ease-out backwards; }
+.sheet-panel { animation: sheet-up .38s var(--ease) backwards; }
+.sheet > .bubble { animation: pop .32s var(--ease) backwards; }
+.sheet.closing { opacity: 0; pointer-events: none; transition: opacity .2s ease-in; }
+.sheet.closing .sheet-panel { transform: translateY(40px); transition: transform .2s ease-in; }
+.dlg-overlay { animation: fade .2s ease-out backwards; }
+.dlg-box { animation: pop .3s var(--ease) backwards; }
+.story-view, .call { animation: pop .32s var(--ease) backwards; }
+.button, .icon-button, .fab, .tile, .chat-row, .story { transition: transform .18s var(--ease), opacity .18s; }
+.button:active, .icon-button:active, .fab:active, .tile:active, .story:active { transform: scale(.95); }
+.chat-row:active { transform: scale(.98); opacity: .75; }
+@keyframes from-right { from { opacity: 0; transform: translateX(32px); } }
+@keyframes from-left { from { opacity: 0; transform: translateX(-32px); } }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes sheet-up { from { transform: translateY(100%); } }
+@keyframes pop { from { opacity: 0; transform: scale(.94); } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
