@@ -3,6 +3,7 @@ import { button } from '../../design/components/button.js';
 import { input } from '../../design/components/input.js';
 import { createProfile } from '../../services/api.js';
 import { currentUser, login, logout, register, resetPassword } from './authService.js';
+import { heroHtml } from './hero.js';
 import { authMessage } from './session.js';
 
 export function screen(title, ...children) {
@@ -47,7 +48,7 @@ function hero(el, tagline) {
   panel.append(...[...el.children].filter((child) => child !== title));
   const head = document.createElement('div');
   head.className = 'auth-hero';
-  head.innerHTML = '<span class="moon"></span><h1 class="logo">CHAT<span>PLUS</span></h1><p class="noir">MIND NOIR</p>';
+  head.innerHTML = heroHtml();
   const line = document.createElement('p');
   line.textContent = tagline;
   head.append(line);

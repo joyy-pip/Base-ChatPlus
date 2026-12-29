@@ -5,6 +5,7 @@ import { dialogs } from './dialog/index.js';
 import { App } from '@capacitor/app';
 import './design/tokens.css';
 import './design/motion.css';
+import './design/komik.css';
 import { back, navigate, onChange } from './core/router.js';
 import { errorState } from './design/components/errorState.js';
 import { spinner } from './design/components/spinner.js';
