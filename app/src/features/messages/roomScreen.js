@@ -1,3 +1,4 @@
+import { dialogs } from '../../dialog/index.js';
 import { back, navigate } from '../../core/router.js';
 import { button } from '../../design/components/button.js';
 import { currentUser } from '../auth/authService.js';
@@ -70,7 +71,7 @@ export function roomScreens() {
         field.value = '';
         setIcon(action, 'mic');
         quiet();
-        sendMessage(id, uid, text, replyTo).catch(() => alert('Pesan gagal dikirim'));
+        sendMessage(id, uid, text, replyTo).catch(() => dialogs.alert('Pesan gagal dikirim'));
         setReply(null);
       };
       field.addEventListener('input', () => {
@@ -89,9 +90,9 @@ export function roomScreens() {
         try {
           const mediaId = await uploadPhotoMessage(id, isDocument ? file.slice(0, file.size, 'application/octet-stream') : file, (p) => { attach.textContent = p + '%'; }, once);
           const name = isDocument ? safeName(file.name) : null;
-          sendMessage(id, uid, name ? '📄 ' + name : once ? '1️⃣ Foto sekali lihat' : live ? '✨ Foto live' : '📷 Foto', null, { id: mediaId, ...(once && { once }), ...(live && { live }), ...(name && { name, size: file.size }) }).catch(() => alert('Pesan gagal dikirim'));
+          sendMessage(id, uid, name ? '📄 ' + name : once ? '1️⃣ Foto sekali lihat' : live ? '✨ Foto live' : '📷 Foto', null, { id: mediaId, ...(once && { once }), ...(live && { live }), ...(name && { name, size: file.size }) }).catch(() => dialogs.alert('Pesan gagal dikirim'));
         } catch (error) {
-          alert(error.message);
+          dialogs.alert(error.message);
         } finally {
           attach.disabled = false;
           setIcon(attach, 'plus');
@@ -103,7 +104,7 @@ export function roomScreens() {
           const mediaId = await uploadPhotoMessage(id, blob, () => {});
           await sendMessage(id, uid, '🎤 Voice note', null, { id: mediaId, duration });
         } catch {
-          alert('Voice note gagal dikirim');
+          dialogs.alert('Voice note gagal dikirim');
         }
       };
       const action = iconButton('mic', 'Kirim atau rekam', async () => {
@@ -113,7 +114,7 @@ export function roomScreens() {
           cancelVoice = await startRecording(footer, sendVoice);
           if (!el.isConnected) cancelVoice();
         } catch {
-          alert('Mikrofon tidak bisa dipakai. Cek izin aplikasi.');
+          dialogs.alert('Mikrofon tidak bisa dipakai. Cek izin aplikasi.');
         } finally {
           action.disabled = false;
         }
@@ -168,7 +169,7 @@ export function roomScreens() {
             } else if (m.type === 'file' && !m.deletedAt) {
               const card = make('span', 'file-card', m.text);
               card.append(make('small', '', fileSize(m.media.size) + ' · ketuk untuk membuka'));
-              card.addEventListener('click', () => openFile(id, m.media).catch(() => alert('Gagal membuka berkas')));
+              card.addEventListener('click', () => openFile(id, m.media).catch(() => dialogs.alert('Gagal membuka berkas')));
               item.append(card);
             } else {
               item.append(make('span', '', m.deletedAt ? '🚫 Pesan dihapus' : m.text));

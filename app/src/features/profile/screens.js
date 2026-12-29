@@ -1,3 +1,4 @@
+import { dialogs } from '../../dialog/index.js';
 import { navigate } from '../../core/router.js';
 import { button } from '../../design/components/button.js';
 import { input } from '../../design/components/input.js';
@@ -28,7 +29,7 @@ export function profileScreens({ getProfile, onProfileCreated }) {
             try {
               await uploadPhoto(user.uid, file, (p) => { progress.textContent = `Mengunggah ${p}%`; });
             } catch {
-              alert('Foto gagal diunggah. Coba lagi di menu Profil.');
+              dialogs.alert('Foto gagal diunggah. Coba lagi di menu Profil.');
             }
           }
           await onProfileCreated();

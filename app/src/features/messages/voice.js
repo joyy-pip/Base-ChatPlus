@@ -1,3 +1,4 @@
+import { dialogs } from '../../dialog/index.js';
 import { button } from '../../design/components/button.js';
 import { fetchMedia } from '../../services/api.js';
 import { currentUser } from '../auth/authService.js';
@@ -17,7 +18,7 @@ export function voiceElement(chatId, media) {
       await audio.play();
     } catch {
       play.disabled = false;
-      alert('Gagal memutar voice note');
+      dialogs.alert('Gagal memutar voice note');
     }
   });
   box.append(play);

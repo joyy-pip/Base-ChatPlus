@@ -1,3 +1,4 @@
+import { dialogs } from '../../dialog/index.js';
 import { onChildAdded, onDisconnect, onValue, push, ref, remove, set, update } from 'firebase/database';
 import { doc, getDoc } from 'firebase/firestore';
 import { button } from '../../design/components/button.js';
@@ -18,7 +19,7 @@ function end(current, message) {
   current.pc?.close();
   if (current.node) remove(current.node).catch(() => {});
   current.ui.remove();
-  if (message) alert(message);
+  if (message) dialogs.alert(message);
 }
 
 function open(name, video) {

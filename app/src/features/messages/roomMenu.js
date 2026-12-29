@@ -1,3 +1,4 @@
+import { dialogs } from '../../dialog/index.js';
 import { doc, getDoc } from 'firebase/firestore';
 import { button } from '../../design/components/button.js';
 import { safety } from '../../services/api.js';
@@ -13,13 +14,13 @@ export async function roomMenu(host, partner) {
     closeSheet();
     try {
       await safety(await me.getIdToken(), path, method, body);
-      alert(done);
-    } catch { alert('Aksi gagal. Pastikan server menyala.'); }
+      dialogs.alert(done);
+    } catch { dialogs.alert('Aksi gagal. Pastikan server menyala.'); }
   };
   showMenu(host,
     button(blocked ? 'Buka blokir' : 'Blokir pengguna', () => run(`blocks/${partner}`, blocked ? 'DELETE' : 'PUT', blocked ? 'Blokir dibuka' : 'Pengguna diblokir')),
-    button('Laporkan', () => {
-      const reason = prompt('Alasan laporan');
+    button('Laporkan', async () => {
+      const reason = await dialogs.prompt('Alasan laporan');
       if (reason?.trim()) run(`reports/${partner}`, 'POST', 'Laporan terkirim', { reason });
     }));
 }

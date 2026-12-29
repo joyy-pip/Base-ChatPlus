@@ -1,3 +1,4 @@
+import { dialogs } from '../../dialog/index.js';
 import { button } from '../../design/components/button.js';
 import { watchChats } from '../chats/chatService.js';
 import { deleteMedia } from '../../services/api.js';
@@ -33,7 +34,7 @@ function openSheet(host, ...children) {
   return panel;
 }
 
-const failed = () => alert('Aksi gagal');
+const failed = () => dialogs.alert('Aksi gagal');
 
 function forward(host, uid, message) {
   const list = document.createElement('div');

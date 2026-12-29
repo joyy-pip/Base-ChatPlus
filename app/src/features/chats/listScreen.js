@@ -1,3 +1,4 @@
+import { dialogs } from '../../dialog/index.js';
 import { navigate } from '../../core/router.js';
 import { button } from '../../design/components/button.js';
 import { errorState } from '../../design/components/errorState.js';
@@ -41,7 +42,7 @@ function dock() {
       void tab.offsetWidth;
       tab.classList.add('tap');
       if (label === 'Setelan') setTimeout(() => navigate('profile'), 450);
-      else if (label !== 'Chat') setTimeout(() => alert(`${label}: segera hadir`), 500);
+      else if (label !== 'Chat') setTimeout(() => dialogs.alert(`${label}: segera hadir`), 500);
     }, `dock-tab ${icon === 'music' ? 'music' : ''} ${icon === 'chat' ? 'active' : ''}`);
     tab.append(make('small', '', label));
     nav.append(tab);

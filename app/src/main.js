@@ -1,3 +1,4 @@
+import { dialogs } from './dialog/index.js';
 import { App } from '@capacitor/app';
 import './design/tokens.css';
 import { back, navigate, onChange } from './core/router.js';
@@ -53,7 +54,7 @@ onChange((name) => {
   if (name === 'splash') root.innerHTML = splashHtml();
   else root.replaceChildren(screens[name]());
 });
-App.addListener('backButton', () => { if (callActive()) return; if (!closeStory() && !closeSheet() && !back()) App.exitApp(); });
+App.addListener('backButton', () => { if (dialogs.closeTop()) return; if (callActive()) return; if (!closeStory() && !closeSheet() && !back()) App.exitApp(); });
 navigate('splash', { reset: true });
 App.addListener('appStateChange', ({ isActive }) => setActive(isActive));
 watchUser((user) => {

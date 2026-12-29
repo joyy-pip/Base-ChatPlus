@@ -1,3 +1,4 @@
+import { dialogs } from '../../dialog/index.js';
 import { doc, serverTimestamp, updateDoc } from 'firebase/firestore';
 import { button } from '../../design/components/button.js';
 import { fetchMedia } from '../../services/api.js';
@@ -21,7 +22,7 @@ export function onceElement(host, chatId, message, mine) {
       showOnce(host, url, () => { URL.revokeObjectURL(url); secureScreen(false); });
       await updateDoc(doc(db, 'chats', chatId, 'messages', message.id), { openedAt: serverTimestamp() });
     } catch {
-      if (!url) { secureScreen(false).catch(() => {}); open.disabled = false; alert('Foto tidak bisa dibuka'); }
+      if (!url) { secureScreen(false).catch(() => {}); open.disabled = false; dialogs.alert('Foto tidak bisa dibuka'); }
     }
   });
   return open;

@@ -1,3 +1,4 @@
+import { dialogs } from '../../dialog/index.js';
 import { fetchMedia, uploadMedia } from '../../services/api.js';
 import { currentUser } from '../auth/authService.js';
 
@@ -18,7 +19,7 @@ export function pickDocument(onFile) {
   field.addEventListener('change', () => {
     const file = field.files[0];
     if (!file) return;
-    if (!file.size || file.size > 25 * 1024 * 1024) return alert('Berkas harus 1 byte sampai 25 MB');
+    if (!file.size || file.size > 25 * 1024 * 1024) return dialogs.alert('Berkas harus 1 byte sampai 25 MB');
     onFile(file);
   });
   field.click();
@@ -30,7 +31,7 @@ export function pickPhoto(camera, onFile) {
   field.addEventListener('change', () => {
     const file = field.files[0];
     if (!file) return;
-    if (file.size > 25 * 1024 * 1024) return alert('Foto maksimal 25 MB');
+    if (file.size > 25 * 1024 * 1024) return dialogs.alert('Foto maksimal 25 MB');
     onFile(file);
   });
   field.click();

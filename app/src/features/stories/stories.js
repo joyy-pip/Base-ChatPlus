@@ -1,3 +1,4 @@
+import { dialogs } from '../../dialog/index.js';
 import { button } from '../../design/components/button.js';
 import { storyRequest, uploadStory } from '../../services/api.js';
 import { currentUser } from '../auth/authService.js';
@@ -30,21 +31,21 @@ export function addStory(onDone) {
   field.addEventListener('change', () => {
     const file = field.files[0];
     if (!file) return;
-    if (file.size > 50 * 1024 * 1024) return alert('Story maksimal 50 MB');
+    if (file.size > 50 * 1024 * 1024) return dialogs.alert('Story maksimal 50 MB');
     const video = file.type.startsWith('video/');
     const url = URL.createObjectURL(file);
     const media = Object.assign(document.createElement(video ? 'video' : 'img'), { src: url, className: 'story-media' });
     if (video) Object.assign(media, { controls: true, playsInline: true });
     const caption = Object.assign(document.createElement('input'), { className: 'story-caption', placeholder: 'Tambah keterangan', maxLength: 200 });
     const send = button('Kirim story', async () => {
-      if (video && media.duration > 61) return alert('Video story maksimal 60 detik');
+      if (video && media.duration > 61) return dialogs.alert('Video story maksimal 60 detik');
       send.disabled = true;
       try {
         await uploadStory(await token(), file, caption.value.trim(), (p) => { send.textContent = `Mengunggah ${p}%`; });
         closeStory();
         onDone();
       } catch (error) {
-        alert(error.message);
+        dialogs.alert(error.message);
         send.disabled = false;
         send.textContent = 'Kirim story';
       }
@@ -104,7 +105,7 @@ export function viewStories(group, onDone) {
       try {
         await storyRequest(await token(), `/${group.stories[index].id}`, 'DELETE');
         finish();
-      } catch { alert('Gagal menghapus'); }
+      } catch { dialogs.alert('Gagal menghapus'); }
     }));
   }
   actions.append(button('Tutup', finish));
