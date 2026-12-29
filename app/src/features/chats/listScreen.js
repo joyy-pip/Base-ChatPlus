@@ -12,6 +12,8 @@ import { addStory, loadStories, viewStories } from '../stories/stories.js';
 import { filterChats } from './filterChats.js';
 import { closeSheet, onLongPress, showMenu } from '../messages/actions.js';
 import { createSidebar, setActive } from './sidebar.js';
+import { newMessages } from './newCard.js';
+import { loadProfile, logout } from '../auth/authService.js';
 import { arrange } from './arrange.js';
 import { setPref, watchPrefs } from './chatPrefs.js';
 import { fillAvatar } from '../avatar/avatar.js';
@@ -87,10 +89,22 @@ export function listScreens() {
       const logo = make('h1', 'logo', 'Chat');
       logo.append(make('span', '', 'Plus'));
       const side = createSidebar(document, el, [
-        ['Profil saya', () => navigate('profile')],
-        ['Chat baru', () => navigate('newChat')],
-        ['Chat diarsipkan', () => { archivedView = true; draw(); }],
-      ]);
+        ['Profil saya', () => navigate('profile'), 'user', '#A9E4FF'],
+        ['Chat baru', () => navigate('newChat'), 'chat', '#FFE070'],
+        ['Chat diarsipkan', () => { archivedView = true; draw(); }, 'lock', '#C3B5FF'],
+        ['Riwayat panggilan (segera)', () => dialogs.alert('Riwayat panggilan: segera hadir'), 'phone', '#8FE0B5'],
+        ['Kontak diblokir (segera)', () => dialogs.alert('Daftar kontak diblokir: segera hadir'), 'block', '#FF9DB0'],
+        ['Tema (segera)', () => dialogs.alert('Pilihan tema: segera hadir'), 'palette', '#FFC98A'],
+        ['Tentang', () => dialogs.alert('CHATPLUS. Your Conversations, Connected.'), 'info', '#D5DEEE'],
+        ['Keluar', async () => { if (await dialogs.confirm('Keluar dari akun?')) logout(); }, 'exit', '#FF9DB0'],
+      ], (top) => {
+        const { uid } = currentUser();
+        const face = make('span', 'chat-initial', '?');
+        const who = make('span', '', 'Profil');
+        top.append(face, who);
+        fillAvatar(face, uid);
+        loadProfile(uid).then((p) => { if (p) who.textContent = p.displayName; }).catch(() => {});
+      });
       head.append(iconButton('menu', 'Buka menu', side.open), logo, iconButton('search', 'Cari', () => {
         search.el.hidden = !search.el.hidden;
         if (!search.el.hidden) search.field.focus();
@@ -123,8 +137,15 @@ showMenu(el, toggle('pinned', 'Sematkan', 'Lepas sematan'),
 toggle('archived', 'Arsipkan', 'Keluarkan dari arsip'),
 toggle('muted', 'Bisukan', 'Bunyikan'));
 };
+      const news = make('div', 'new-card');
+      const newsText = make('p', '');
+      news.append(newsText, Object.assign(document.createElement('img'), { src: '/maskot-lompat.png', alt: 'Maskot ChatPlus melompat senang' }));
+      news.hidden = true;
       const draw = () => {
         if (!chats) return;
+        const count = newMessages(chats, prefs);
+        news.hidden = !count;
+        newsText.textContent = `Hore! Ada ${count} pesan baru buat kamu.`;
         const { visible, archivedCount } = arrange(filterChats(chats, search.field.value), prefs,
 { archivedView, searching: Boolean(search.field.value.trim()) });
 const found = visible.filter((c) => !unreadOnly || c.unread);
@@ -167,7 +188,7 @@ stopPrefs = watchPrefs(currentUser().uid, (data) => { prefs = data; draw(); });
           () => body.replaceChildren(errorState('Gagal memuat chat', load)));
       };
       search.field.addEventListener('input', draw);
-      el.append(head, search.el, stories, filters, body,
+      el.append(head, search.el, stories, filters, news, body,
         iconButton('plus', 'Chat baru', () => navigate('newChat'), 'fab'), dock());
       el.cleanup = () => { stop(); stopPrefs(); closeSheet(); side.close(); };
       load();

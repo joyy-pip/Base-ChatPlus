@@ -1,8 +1,10 @@
+import { setIcon } from '../../design/icons.js';
+
 export function setActive(tabs, chosen) {
   for (const tab of tabs) tab.classList.toggle('active', tab === chosen);
 }
 
-export function createSidebar(doc, host, items) {
+export function createSidebar(doc, host, items, decorate = () => {}) {
   let overlay = null;
   const close = () => {
     if (!overlay) return false;
@@ -19,17 +21,19 @@ export function createSidebar(doc, host, items) {
     panel.className = 'drawer-panel';
     panel.setAttribute('aria-label', 'Menu');
     const art = doc.createElement('div');
-    art.className = 'drawer-art';
-    const img = doc.createElement('img');
-    img.src = '/maskot-halo.png';
-    img.alt = 'Maskot ChatPlus melambaikan tangan';
-    art.append(img);
+    art.className = 'drawer-head';
+    decorate(art);
     panel.append(art);
-    for (const [label, run] of items) {
+    for (const [label, run, icon, color] of items) {
       const item = doc.createElement('button');
       item.type = 'button';
       item.className = 'drawer-item';
       item.textContent = label;
+      if (icon) {
+        const chip = doc.createElement('i');
+        chip.style.background = color;
+        item.prepend(setIcon(chip, icon));
+      }
       item.addEventListener('click', () => { close(); run(); });
       panel.append(item);
     }
