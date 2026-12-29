@@ -1,3 +1,4 @@
+import { checkUpdate } from './features/update/update.js';
 import { closeSearch } from './features/messages/search.js';
 import { closeArchive } from './features/chats/listScreen.js';
 import { dialogs } from './dialog/index.js';
@@ -67,3 +68,4 @@ watchUser((user) => {
   }
   refresh();
 });
+checkUpdate();

@@ -11,7 +11,7 @@ return node;
 
 function show() {
 if (active || !queue.length) return;
-const { type, message, danger, value, resolve } = queue.shift();
+const { type, message, danger, value, okText, cancelText, resolve } = queue.shift();
 const overlay = make('div', 'dlg-overlay');
 const box = make('div', 'dlg-box');
 box.setAttribute('role', 'dialog');
@@ -36,12 +36,12 @@ show();
 
 const actions = make('div', 'dlg-actions');
 if (type !== 'alert') {
-const cancel = make('button', 'dlg-cancel', 'Batal');
+const cancel = make('button', 'dlg-cancel', cancelText ?? 'Batal');
 cancel.onclick = () => close(false);
 actions.append(cancel);
 }
 const ok = make('button', danger ? 'dlg-ok dlg-danger' : 'dlg-ok',
-type === 'confirm' ? 'Ya' : 'OK');
+okText ?? (type === 'confirm' ? 'Ya' : 'OK'));
 ok.onclick = () => close(true);
 actions.append(ok);
 
@@ -52,9 +52,9 @@ active = close;
 (input || ok).focus();
 }
 
-const open = (type, message, { danger = false, value = '' } = {}) =>
+const open = (type, message, { danger = false, value = '', okText, cancelText } = {}) =>
 new Promise((resolve) => {
-queue.push({ type, message, danger, value, resolve });
+queue.push({ type, message, danger, value, okText, cancelText, resolve });
 show();
 });
 
