@@ -5,6 +5,7 @@ import { input } from '../../design/components/input.js';
 import { createProfile } from '../../services/api.js';
 import { currentUser, logout } from '../auth/authService.js';
 import { form, link, screen } from '../auth/screens.js';
+import { openLock } from '../chats/lockScreen.js';
 import { handle } from './handle.js';
 import { checkPhoto, photoUrl, saveProfile, uploadPhoto } from './profileService.js';
 
@@ -92,8 +93,11 @@ export function profileScreens({ getProfile, onProfileCreated }) {
       for (const label of ['Kode arsip', 'Kontak diblokir', 'Notifikasi']) {
         const row = make('button', '');
         row.type = 'button';
-        row.append(make('span', '', label), make('small', '', 'segera'));
-        row.addEventListener('click', () => dialogs.alert(label + ': segera hadir'));
+        const ready = label === 'Kode arsip';
+        row.append(make('span', '', label), make('small', '', ready ? '›' : 'segera'));
+        row.addEventListener('click', () => (ready
+          ? openLock(() => dialogs.alert('Kode arsip tersimpan'), { change: true })
+          : dialogs.alert(label + ': segera hadir')));
         rows.append(row);
       }
       el.querySelector('h1').after(make('div', 'banner'), wrap, make('p', 'handle', handle(data)));

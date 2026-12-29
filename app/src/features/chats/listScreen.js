@@ -12,6 +12,7 @@ import { addStory, loadStories, viewStories } from '../stories/stories.js';
 import { filterChats } from './filterChats.js';
 import { closeSheet, onLongPress, showMenu } from '../messages/actions.js';
 import { createSidebar, setActive } from './sidebar.js';
+import { archiveLocked, closeLock, openLock } from './lockScreen.js';
 import { newMessages } from './newCard.js';
 import { loadProfile, logout } from '../auth/authService.js';
 import { arrange } from './arrange.js';
@@ -23,7 +24,8 @@ const PIN = svg('M9 3h6l-1 6 3 4H7l3-4zM12 13v8');
 const MUTED = svg('M6 16V10a6 6 0 0 1 12 0v6zM10 20h4M3 3l18 18');
 
 let leaveArchive = () => false;
-export const closeArchive = () => leaveArchive();
+export const closeArchive = () => closeLock() || leaveArchive();
+let archiveOwner = null;
 
 const make = (tag, className, text = '') => Object.assign(document.createElement(tag), { className, textContent: text });
 const initial = (name) => name.charAt(0).toUpperCase();
@@ -91,7 +93,7 @@ export function listScreens() {
       const side = createSidebar(document, el, [
         ['Profil saya', () => navigate('profile'), 'user', '#A9E4FF'],
         ['Chat baru', () => navigate('newChat'), 'chat', '#FFE070'],
-        ['Chat diarsipkan', () => { archivedView = true; draw(); }, 'lock', '#C3B5FF'],
+        ['Chat diarsipkan', () => openLock(() => { archivedView = true; draw(); }), 'lock', '#C3B5FF'],
         ['Riwayat panggilan (segera)', () => dialogs.alert('Riwayat panggilan: segera hadir'), 'phone', '#8FE0B5'],
         ['Kontak diblokir (segera)', () => dialogs.alert('Daftar kontak diblokir: segera hadir'), 'block', '#FF9DB0'],
         ['Tema (segera)', () => dialogs.alert('Pilihan tema: segera hadir'), 'palette', '#FFC98A'],
@@ -137,6 +139,13 @@ showMenu(el, toggle('pinned', 'Sematkan', 'Lepas sematan'),
 toggle('archived', 'Arsipkan', 'Keluarkan dari arsip'),
 toggle('muted', 'Bisukan', 'Bunyikan'));
 };
+      if (archiveOwner !== currentUser().uid) { archivedView = false; archiveOwner = currentUser().uid; }
+      const hide = () => {
+        if (!document.hidden || !archivedView) return;
+        archivedView = false;
+        draw();
+      };
+      document.addEventListener('visibilitychange', hide);
       const news = make('div', 'new-card');
       const newsText = make('p', '');
       news.append(newsText, Object.assign(document.createElement('img'), { src: '/maskot-lompat.png', alt: 'Maskot ChatPlus melompat senang' }));
@@ -147,13 +156,14 @@ toggle('muted', 'Bisukan', 'Bunyikan'));
         news.hidden = !count;
         newsText.textContent = `Hore! Ada ${count} pesan baru buat kamu.`;
         const { visible, archivedCount } = arrange(filterChats(chats, search.field.value), prefs,
-{ archivedView, searching: Boolean(search.field.value.trim()) });
+{ archivedView, searching: Boolean(search.field.value.trim()), locked: archiveLocked() });
 const found = visible.filter((c) => !unreadOnly || c.unread);
 list.replaceChildren(...found.map((c) => row(c, hold)));
 const nodes = [found.length ? list : make('p', '', chats.length ? 'Tidak ada chat' : 'Belum ada chat')];
 if (archivedView || archivedCount) {
 const toggle = button(archivedView ? 'Kembali ke chat' : 'Diarsipkan (' + archivedCount + ')', () => {
-archivedView = !archivedView;
+if (!archivedView) return openLock(() => { archivedView = true; draw(); });
+            archivedView = false;
 draw();
 });
 toggle.classList.add('archive-toggle');
@@ -190,7 +200,7 @@ stopPrefs = watchPrefs(currentUser().uid, (data) => { prefs = data; draw(); });
       search.field.addEventListener('input', draw);
       el.append(head, search.el, stories, filters, news, body,
         iconButton('plus', 'Chat baru', () => navigate('newChat'), 'fab'), dock());
-      el.cleanup = () => { stop(); stopPrefs(); closeSheet(); side.close(); };
+      el.cleanup = () => { stop(); stopPrefs(); closeSheet(); side.close(); closeLock(); document.removeEventListener('visibilitychange', hide); };
       load();
       return el;
     },
