@@ -5,6 +5,7 @@ import { input } from '../../design/components/input.js';
 import { createProfile } from '../../services/api.js';
 import { currentUser, logout } from '../auth/authService.js';
 import { form, link, screen } from '../auth/screens.js';
+import { handle } from './handle.js';
 import { checkPhoto, photoUrl, saveProfile, uploadPhoto } from './profileService.js';
 
 function photoPicker() {
@@ -73,9 +74,30 @@ export function profileScreens({ getProfile, onProfileCreated }) {
       name.value = data.displayName;
       about.value = data.about ?? '';
       about.maxLength = 139;
-      el.querySelector('h1').after(avatar);
-      el.classList.add('profile');
-      el.querySelector('.note').before(picker.el, progress);
+      el.classList.add('profile', 'full');
+      const make = (tag, className, text = '') => Object.assign(document.createElement(tag), { className, textContent: text });
+      if (!avatar.src) avatar.src = '/maskot-jempol.png';
+      const camera = make('label', 'camera', '📷');
+      picker.field.setAttribute('aria-label', 'Ganti foto profil');
+      camera.append(picker.field);
+      picker.field.addEventListener('change', () => {
+        const file = picker.field.files[0];
+        if (!file) return;
+        avatar.src = URL.createObjectURL(file);
+        progress.textContent = 'Ketuk Simpan untuk memakai foto ini';
+      });
+      const wrap = make('div', 'photo-wrap');
+      wrap.append(avatar, camera);
+      const rows = make('div', 'rows');
+      for (const label of ['Kode arsip', 'Kontak diblokir', 'Notifikasi']) {
+        const row = make('button', '');
+        row.type = 'button';
+        row.append(make('span', '', label), make('small', '', 'segera'));
+        row.addEventListener('click', () => dialogs.alert(label + ': segera hadir'));
+        rows.append(row);
+      }
+      el.querySelector('h1').after(make('div', 'banner'), wrap, make('p', 'handle', handle(data)));
+      el.querySelector('.note').before(progress, rows);
       return el;
     },
   };

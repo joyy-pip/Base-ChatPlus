@@ -95,3 +95,34 @@ body:has(.splash) { background: #0B1430; }
 .new-card[hidden] { display: none; }
 .new-card p { max-width: 200px; padding: 12px 14px; border: 2px solid #14213D; border-radius: 18px; background: rgba(255,255,255,.85); font: 600 16px Fredoka, sans-serif; }
 .new-card img { align-self: flex-end; height: 114px; animation: apung 1.6s ease-in-out infinite; }
+
+/* Langkah 5: ruang obrolan */
+.room { color-scheme: light; color: #14213D; background: radial-gradient(rgba(20,33,61,.1) 1.3px, transparent 1.5px) 0 0 / 12px 12px #CBEAFB; }
+.room .room-head { margin: 8px 8px 0; padding: 6px; border: 2px solid #14213D; border-radius: 24px; box-shadow: 4px 4px 0 #14213D; background: rgba(255,255,255,.82); }
+.room .room-head { grid-template-columns: 40px minmax(0, 1fr) 40px 40px 40px 32px; gap: 2px; }
+.room .room-head .icon-button { width: 100%; min-width: 0; padding: 0; }
+.room .room-title { text-align: left; }
+.room .room-title h1 { color: #14213D; font: 700 18px Fredoka, sans-serif; letter-spacing: 0; }
+.room .room-title small { color: #3D4A66; }
+.room .icon-button { color: #14213D; }
+.room .bubble { border: 2px solid #14213D; border-radius: 20px 20px 20px 6px; box-shadow: 3px 3px 0 #14213D; background: #fff; color: #14213D; }
+.room .bubble.mine { border-color: #14213D; border-radius: 20px 20px 6px 20px; background: #4FC0F0; }
+.room .quote { border-left-color: #0B6FB8; }
+.room .bubble a { color: #0A3D66; }
+.room .composer { margin: 0 8px calc(10px + env(safe-area-inset-bottom)); padding: 8px; gap: 8px; border: 2px solid #14213D; border-radius: 32px; box-shadow: 4px 4px 0 #14213D; background: rgba(255,255,255,.82); }
+.room .composer input { border: 2px solid #14213D; background: #fff; color: #14213D; }
+.room .composer .icon-button { width: 50px; height: 50px; border: 2px solid #14213D; border-radius: 50%; background: #FFE070; }
+.room .composer .icon-button:last-child { border-color: #14213D; background: #FF9A2E; }
+.room .reply-bar { margin: 0 8px 8px; border: 2px solid #14213D; border-radius: 18px; background: #fff; }
+.room .search-bar input { color: #14213D; background: #fff; }
+
+/* Langkah 5: Profil */
+.screen.profile.full h1 { position: relative; z-index: 1; margin: 0 0 14px; color: #fff; }
+.screen.profile.full .banner { margin: -74px -18px 0; height: 150px; border-bottom: 2px solid #14213D; border-radius: 26px 26px 0 0; background: radial-gradient(rgba(255,255,255,.14) 1.3px, transparent 1.6px) 0 0 / 11px 11px, linear-gradient(165deg, #1B2F63, #0B1430); }
+.profile .photo-wrap { position: relative; width: 128px; margin: -70px auto 0; }
+.profile .photo-wrap .avatar { display: block; object-fit: cover; }
+.profile .camera { position: absolute; right: -6px; bottom: -4px; display: grid; place-items: center; width: 46px; height: 46px; border: 2px solid #14213D; border-radius: 50%; background: #FF9A2E; color: #14213D; }
+.profile .camera input { position: absolute; inset: 0; opacity: 0; }
+.profile .handle { margin: 10px 0 14px; text-align: center; font: 600 15px Fredoka, sans-serif; }
+.profile .rows { overflow: hidden; border: 2px solid #14213D; border-radius: 20px; background: #fff; }
+.profile .rows button { display: flex; justify-content: space-between; width: 100%; min-height: 52px; align-items: center; padding: 0 16px; border: 0; border-bottom: 1px solid #D5DEEE; background: none; color: #14213D; font: 600 16px Fredoka, sans-serif; }
