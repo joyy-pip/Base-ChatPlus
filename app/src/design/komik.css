@@ -126,3 +126,18 @@ body:has(.splash) { background: #0B1430; }
 .profile .handle { margin: 10px 0 14px; text-align: center; font: 600 15px Fredoka, sans-serif; }
 .profile .rows { overflow: hidden; border: 2px solid #14213D; border-radius: 20px; background: #fff; }
 .profile .rows button { display: flex; justify-content: space-between; width: 100%; min-height: 52px; align-items: center; padding: 0 16px; border: 0; border-bottom: 1px solid #D5DEEE; background: none; color: #14213D; font: 600 16px Fredoka, sans-serif; }
+
+/* Langkah 6: panggilan */
+.call.call { color: #fff; background: radial-gradient(rgba(255,255,255,.12) 1.3px, transparent 1.6px) 0 0 / 11px 11px, linear-gradient(165deg, #1B2F63, #0B1430); }
+.call h1 { color: #fff; font: 700 32px Fredoka, sans-serif; letter-spacing: 0; }
+.call .call-status { color: #D7ECFF; }
+.call .portrait::before, .call .portrait::after { border-color: rgba(255,255,255,.55); }
+.call .portrait-face { border: 3px solid #fff; background: #FFE070; color: #14213D; font-family: Fredoka, sans-serif; }
+.call .call-actions { box-sizing: border-box; padding: 14px 6px 10px; border: 2px solid rgba(255,255,255,.5); border-radius: 36px; background: rgba(255,255,255,.14); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+.call .call-button { color: #fff; font-family: Fredoka, sans-serif; }
+.call .call-button svg { width: 64px; height: 64px; padding: 18px; border: 2px solid #14213D; background: #fff; color: #14213D; }
+.call .call-button.phone svg { border-color: #14213D; background: #2FBF71; color: #fff; }
+.call .call-button.phoneOff svg { border-color: #14213D; background: #E03552; color: #fff; }
+.call .call-button.micOff svg { background: #FF9A2E; color: #14213D; }
+.call.video-call:not(.ringing) .call-actions { z-index: 2; }
+.call.video-call video.local { border: 3px solid #fff; border-radius: 22px; }
