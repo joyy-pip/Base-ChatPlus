@@ -11,6 +11,7 @@ import { watchChats } from './chatService.js';
 import { addStory, loadStories, viewStories } from '../stories/stories.js';
 import { filterChats } from './filterChats.js';
 import { closeSheet, onLongPress, showMenu } from '../messages/actions.js';
+import { createSidebar, setActive } from './sidebar.js';
 import { arrange } from './arrange.js';
 import { setPref, watchPrefs } from './chatPrefs.js';
 import { fillAvatar } from '../avatar/avatar.js';
@@ -62,8 +63,13 @@ function dock() {
       tab.classList.remove('tap');
       void tab.offsetWidth;
       tab.classList.add('tap');
+      const all = [...nav.children];
+      if (label !== 'Musik') setActive(all, tab);
       if (label === 'Setelan') setTimeout(() => navigate('profile'), 450);
-      else if (label !== 'Chat') setTimeout(() => dialogs.alert(`${label}: segera hadir`), 500);
+      else if (label !== 'Chat') setTimeout(async () => {
+        await dialogs.alert(`${label}: segera hadir`);
+        if (label !== 'Musik') setActive(all, all[0]);
+      }, 500);
     }, `dock-tab ${icon === 'music' ? 'music' : ''} ${icon === 'chat' ? 'active' : ''}`);
     tab.append(make('small', '', label));
     nav.append(tab);
@@ -78,9 +84,14 @@ export function listScreens() {
       const search = input('Cari chat', 'search');
       search.el.hidden = true;
       const head = make('header', 'home-head');
-      const logo = make('h1', 'logo', 'CHAT');
-      logo.append(make('span', '', 'PLUS'));
-      head.append(logo, iconButton('search', 'Cari', () => {
+      const logo = make('h1', 'logo', 'Chat');
+      logo.append(make('span', '', 'Plus'));
+      const side = createSidebar(document, el, [
+        ['Profil saya', () => navigate('profile')],
+        ['Chat baru', () => navigate('newChat')],
+        ['Chat diarsipkan', () => { archivedView = true; draw(); }],
+      ]);
+      head.append(iconButton('menu', 'Buka menu', side.open), logo, iconButton('search', 'Cari', () => {
         search.el.hidden = !search.el.hidden;
         if (!search.el.hidden) search.field.focus();
       }));
@@ -96,7 +107,9 @@ let stopPrefs = () => {};
 let prefs = {};
 let archivedView = false;
 leaveArchive = () => {
-if (!el.isConnected || !archivedView) return false;
+if (!el.isConnected) return false;
+if (side.close()) return true;
+if (!archivedView) return false;
 archivedView = false;
 draw();
 return true;
@@ -156,7 +169,7 @@ stopPrefs = watchPrefs(currentUser().uid, (data) => { prefs = data; draw(); });
       search.field.addEventListener('input', draw);
       el.append(head, search.el, stories, filters, body,
         iconButton('plus', 'Chat baru', () => navigate('newChat'), 'fab'), dock());
-      el.cleanup = () => { stop(); stopPrefs(); closeSheet(); };
+      el.cleanup = () => { stop(); stopPrefs(); closeSheet(); side.close(); };
       load();
       return el;
     },
