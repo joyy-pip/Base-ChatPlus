@@ -1,12 +1,30 @@
 import { dialogs } from '../../dialog/index.js';
 import { onChildAdded, onDisconnect, onValue, push, ref, remove, set, update } from 'firebase/database';
 import { doc, getDoc } from 'firebase/firestore';
-import { button } from '../../design/components/button.js';
+import { iconButton, setIcon } from '../../design/icons.js';
+import { fillAvatar } from '../avatar/avatar.js';
+import { elapsed } from './clock.js';
 import { db, rtdb } from '../../services/firebase.js';
 
 const config = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
 const make = (tag, className, text = '') => Object.assign(document.createElement(tag), { className, textContent: text });
 let call = null;
+
+function round(icon, label, onClick) {
+  const el = iconButton(icon, label, onClick, `call-button ${icon}`);
+  el.append(make('small', '', label));
+  return el;
+}
+
+function startClock(current) {
+  if (current.clock) return;
+  const startedAt = Date.now();
+  const tick = () => { current.status.textContent = elapsed(startedAt, Date.now()); };
+  current.ui.classList.remove('ringing');
+  tick();
+  current.clock = setInterval(tick, 1000);
+  current.stops.push(() => clearInterval(current.clock));
+}
 let stopIncoming = () => {};
 
 export const callActive = () => call !== null;
@@ -22,13 +40,18 @@ function end(current, message) {
   if (message) dialogs.alert(message);
 }
 
-function open(name, video) {
+function open(name, video, peer) {
   const ui = make('div', 'call');
   const remote = Object.assign(make('video', video ? 'remote' : 'remote audio'), { autoplay: true, playsInline: true });
   const local = Object.assign(make('video', video ? 'local' : 'local audio'), { autoplay: true, playsInline: true, muted: true });
   const status = make('p', 'call-status');
   const actions = make('div', 'call-actions');
-  ui.append(make('h1', '', name), status, remote, local, actions);
+  const portrait = make('div', 'portrait');
+  const face = make('span', 'portrait-face', name.charAt(0).toUpperCase());
+  portrait.append(face);
+  fillAvatar(face, peer);
+  ui.classList.add('ringing', video ? 'video-call' : 'voice-call');
+  ui.append(portrait, make('h1', '', name), status, remote, local, actions);
   document.body.append(ui);
   call = { ui, remote, local, status, actions, video, stops: [], stream: null, pc: null, node: null };
   return call;
@@ -48,15 +71,19 @@ async function connect(current, mine) {
   pc.ontrack = (e) => { current.remote.srcObject = e.streams[0]; };
   pc.onicecandidate = (e) => { if (e.candidate) push(ref(rtdb, `${current.path}/${mine}`), e.candidate.toJSON()).catch(() => {}); };
   pc.onconnectionstatechange = () => {
-    if (pc.connectionState === 'connected') current.status.textContent = 'Tersambung';
+    if (pc.connectionState === 'connected') startClock(current);
     if (pc.connectionState === 'failed') end(current, 'Tidak tersambung. Jaringan ini kemungkinan butuh server TURN.');
   };
-  const mute = button('🎙️ Bisukan', () => {
+  const mute = round('mic', 'Bisukan', () => {
     const track = stream.getAudioTracks()[0];
     track.enabled = !track.enabled;
-    mute.textContent = track.enabled ? '🎙️ Bisukan' : '🔇 Bersuara';
+    const label = track.enabled ? 'Bisukan' : 'Bersuara';
+    const icon = track.enabled ? 'mic' : 'micOff';
+    setIcon(mute, icon).append(make('small', '', label));
+    mute.className = `call-button ${icon}`;
+    mute.setAttribute('aria-label', label);
   });
-  current.actions.replaceChildren(mute, button('📵 Tutup', () => end(current)));
+  current.actions.replaceChildren(mute, round('phoneOff', 'Tutup', () => end(current)));
   return pc;
 }
 
@@ -65,10 +92,10 @@ const listenCandidates = (current, pc, side) => current.stops.push(
 
 export async function startCall(me, peer, name, video) {
   if (call) return;
-  const current = open(name, video);
+  const current = open(name, video, peer);
   current.status.textContent = 'Memanggil...';
   current.path = `calls/${peer}`;
-  current.actions.replaceChildren(button('📵 Batal', () => end(current)));
+  current.actions.replaceChildren(round('phoneOff', 'Batal', () => end(current)));
   try {
     const pc = await connect(current, 'callerCandidates');
     const offer = await pc.createOffer();
@@ -96,7 +123,7 @@ export async function startCall(me, peer, name, video) {
 async function ring(me, data) {
   const caller = await getDoc(doc(db, 'users', data.callerId)).catch(() => null);
   if (call) return;
-  const current = open(caller?.data()?.displayName ?? 'Pengguna', data.video);
+  const current = open(caller?.data()?.displayName ?? 'Pengguna', data.video, data.callerId);
   current.incoming = true;
   current.path = `calls/${me}`;
   current.node = ref(rtdb, current.path);
@@ -105,9 +132,9 @@ async function ring(me, data) {
   const quiet = () => { clearInterval(buzz); navigator.vibrate?.(0); };
   current.stops.push(quiet);
   current.actions.replaceChildren(
-    button('📞 Terima', async () => {
+    round('phone', 'Terima', async () => {
       quiet();
-      current.actions.replaceChildren(button('📵 Tutup', () => end(current)));
+      current.actions.replaceChildren(round('phoneOff', 'Tutup', () => end(current)));
       current.status.textContent = 'Menyambungkan...';
       try {
         const pc = await connect(current, 'calleeCandidates');
@@ -121,7 +148,7 @@ async function ring(me, data) {
         end(current, 'Panggilan gagal. Cek izin mikrofon dan kamera.');
       }
     }),
-    button('📵 Tolak', () => end(current)));
+    round('phoneOff', 'Tolak', () => end(current)));
 }
 
 export function watchCalls(me) {

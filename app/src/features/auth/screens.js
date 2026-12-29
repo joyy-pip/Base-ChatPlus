@@ -39,19 +39,37 @@ export function form(title, specs, label, action, extra = []) {
   return screen(title, ...fields.map((f) => f.el), note, submit, ...extra);
 }
 
+function hero(el, tagline) {
+  el.classList.add('auth');
+  const title = el.querySelector('h1');
+  const panel = document.createElement('div');
+  panel.className = 'auth-panel';
+  panel.append(...[...el.children].filter((child) => child !== title));
+  const head = document.createElement('div');
+  head.className = 'auth-hero';
+  head.innerHTML = '<span class="moon"></span><h1 class="logo">CHAT<span>PLUS</span></h1><p class="noir">MIND NOIR</p>';
+  const line = document.createElement('p');
+  line.textContent = tagline;
+  head.append(line);
+  el.replaceChildren(head, panel);
+  return el;
+}
+
 export function authScreens({ onProfileCreated, profileName }) {
   return {
-    onboarding: () => screen('Selamat datang di CHATPLUS', button('Mulai', () => {
+    onboarding: () => hero(screen('', button('Mulai', () => {
       localStorage.setItem('seenOnboarding', '1');
       navigate('login', { reset: true });
-    })),
-    login: () => form('CHATPLUS', [['Email', 'email'], ['Kata sandi', 'password']], 'Masuk',
+    })), 'Your Conversations, Connected.'),
+    login: () => hero(form('', [['Email', 'email'], ['Kata sandi', 'password']], 'Masuk',
       async (email, password) => { await login(email, password); },
       [link('Buat akun baru', () => navigate('register')), link('Lupa kata sandi', () => navigate('reset'))]),
-    register: () => form('Daftar', [['Email', 'email'], ['Kata sandi (min. 8)', 'password']], 'Daftar',
-      async (email, password) => { await register(email, password); }),
-    reset: () => form('Reset kata sandi', [['Email', 'email']], 'Kirim tautan',
+      'Your Conversations, Connected.'),
+    register: () => hero(form('', [['Email', 'email'], ['Kata sandi (min. 8)', 'password']], 'Daftar',
+      async (email, password) => { await register(email, password); }), 'Buat akun baru'),
+    reset: () => hero(form('', [['Email', 'email']], 'Kirim tautan',
       async (email) => { await resetPassword(email); return 'Jika email terdaftar, tautan reset sudah dikirim.'; }),
+      'Reset kata sandi'),
     profileSetup: () => form('Lengkapi profil', [['Username', 'text'], ['Nama tampilan', 'text']], 'Simpan',
       async (username, displayName) => {
         await createProfile(await currentUser().getIdToken(), { username, displayName });

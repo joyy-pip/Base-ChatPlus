@@ -177,3 +177,44 @@ h1 { font: 700 34px 'Cormorant Garamond', serif; text-shadow: none; }
 .search-bar button:disabled { opacity: .35; }
 .msg-text mark { background: #ffd54a; color: #111; border-radius: 3px; }
 .search-current { outline: 2px solid #ffd54a; outline-offset: 2px; }
+
+/* Layar masuk */
+.screen.auth { padding-top: 24px; }
+.auth-hero { position: relative; padding: 56px 0 24px; }
+.moon { position: absolute; top: 0; right: 4px; width: 92px; height: 92px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #E9DDE1, #8D7C84 55%, #3A2E34); box-shadow: 0 0 60px 14px rgba(190,150,165,.28); opacity: .75; }
+.auth-hero .logo { position: relative; margin: 0; font-size: 56px; }
+.noir { position: relative; margin: 2px 0 14px; letter-spacing: 9px; font-size: 11px; color: #A89A9E; }
+.noir::before, .noir::after { content: ""; display: inline-block; width: 34px; height: 1px; margin: 0 8px; vertical-align: middle; background: #E11D3F; }
+.auth-panel { padding: 22px 18px 6px; border: 1px solid rgba(255,255,255,.1); border-radius: 28px; background: rgba(20,12,15,.72); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 18px 50px rgba(0,0,0,.55); }
+.auth-panel > * { animation: rise .5s var(--ease) backwards; }
+.auth-panel > :nth-child(2) { animation-delay: .06s; }
+.auth-panel > :nth-child(3) { animation-delay: .12s; }
+.auth-panel > :nth-child(4) { animation-delay: .18s; }
+.auth-panel > :nth-child(n+5) { animation-delay: .24s; }
+.field-box { position: relative; display: block; }
+.field-box input { width: 100%; padding-right: 56px; }
+.eye { position: absolute; top: 50%; right: 6px; display: grid; place-items: center; width: 44px; height: 44px; margin-top: -22px; padding: 0; border: 0; background: none; color: #A89A9E; }
+.eye svg { width: 22px; height: 22px; }
+
+/* Layar panggilan */
+.call { justify-content: flex-start; padding-top: calc(64px + env(safe-area-inset-top)); background: radial-gradient(circle at 50% 24%, #4A0D1A, transparent 55%), #070405; }
+.call h1 { position: relative; z-index: 1; }
+.call-status { position: relative; z-index: 1; color: #C9B8BD; }
+.portrait { position: relative; z-index: 1; width: 156px; height: 156px; margin-bottom: 18px; }
+.portrait::before, .portrait::after { content: ""; position: absolute; inset: 0; border: 2px solid #FF2D55; border-radius: 50%; opacity: 0; }
+.call.ringing .portrait::before { animation: wave 2s ease-out infinite; }
+.call.ringing .portrait::after { animation: wave 2s ease-out 1s infinite; }
+.portrait-face { position: relative; display: grid; place-items: center; width: 100%; height: 100%; overflow: hidden; border: 2px solid #E11D3F; border-radius: 50%; background: #1C1216; font: 600 64px 'Cormorant Garamond', serif; }
+@keyframes wave { from { opacity: .8; transform: scale(1); } to { opacity: 0; transform: scale(1.9); } }
+.call-actions { position: relative; z-index: 2; display: flex; justify-content: space-evenly; align-items: flex-start; }
+.call-button { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0; border: 0; background: none; color: #F5EEF0; font-size: 12px; transition: transform .18s var(--ease); }
+.call-button:active { transform: scale(.92); }
+.call-button svg { width: 70px; height: 70px; padding: 21px; border: 1px solid rgba(255,255,255,.18); border-radius: 50%; background: rgba(255,255,255,.08); }
+.call-button.phone svg { background: #17A34A; border-color: #17A34A; }
+.call-button.phoneOff svg { background: #D5123A; border-color: #D5123A; }
+.call-button.micOff svg { background: #F5EEF0; color: #14080C; }
+.call.ringing video.remote { display: none; }
+.call.video-call:not(.ringing) video.remote { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 0; }
+.call.video-call:not(.ringing) .portrait { display: none; }
+.call.video-call:not(.ringing) :is(h1, .call-status) { text-shadow: 0 1px 8px #000; }
+.call.video-call video.local { z-index: 1; top: calc(150px + env(safe-area-inset-top)); right: 16px; }
