@@ -24,7 +24,7 @@ export function openMusic() {
   };
   const store = 'music-favorites:' + currentUser().uid;
   const favorites = () => JSON.parse(localStorage.getItem(store) ?? '[]');
-  const el = make('div', 'music');
+  const el = make('div', 'music-screen');
   const stage = make('div', 'music-stage');
   const slot = make('div', '');
   const title = make('h2', '');

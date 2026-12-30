@@ -75,7 +75,7 @@ function dock() {
       tab.classList.add('tap');
       const all = [...nav.children];
       if (label === 'Musik') {
-        musicMenu ??= createMusicMenu(document, nav.parentElement, (name) => (name === 'Musik' ? openMusic() : name === 'Sentinel' ? openSentinel() : dialogs.alert(`${name}: segera hadir`)));
+        musicMenu ??= createMusicMenu(document, nav.parentElement, (name) => (name !== 'Live' && setActive(all, tab), name === 'Musik' ? openMusic() : name === 'Sentinel' ? openSentinel() : dialogs.alert(`${name}: segera hadir`)));
         return musicMenu.toggle();
       }
       setActive(all, tab);
@@ -86,6 +86,11 @@ function dock() {
       }, 500);
     }, `dock-tab ${icon === 'music' ? 'music' : ''} ${icon === 'chat' ? 'active' : ''}`);
     tab.append(make('small', '', label));
+if (icon === 'music') {
+const logo = Object.assign(document.createElement('img'), { className: 'dock-logo', src: '/logo.png', alt: '' });
+logo.addEventListener('error', () => { logo.src = '/maskot-halo.png'; }, { once: true });
+tab.querySelector('svg')?.replaceWith(logo);
+}
     nav.append(tab);
   }
   return nav;
