@@ -16,6 +16,7 @@ import { archiveLocked, closeLock, openLock } from './lockScreen.js';
 import { createMusicMenu } from './musicMenu.js';
 import { closeCrop } from '../profile/cropper.js';
 import { shouldRefresh } from './pull.js';
+import { closeSentinel, openSentinel } from '../sentinel/screen.js';
 import { newMessages } from './newCard.js';
 import { loadProfile, logout } from '../auth/authService.js';
 import { arrange } from './arrange.js';
@@ -27,7 +28,7 @@ const PIN = svg('M9 3h6l-1 6 3 4H7l3-4zM12 13v8');
 const MUTED = svg('M6 16V10a6 6 0 0 1 12 0v6zM10 20h4M3 3l18 18');
 
 let leaveArchive = () => false;
-export const closeArchive = () => closeCrop() || closeLock() || leaveArchive();
+export const closeArchive = () => closeSentinel() || closeCrop() || closeLock() || leaveArchive();
 let archiveOwner = null;
 
 const make = (tag, className, text = '') => Object.assign(document.createElement(tag), { className, textContent: text });
@@ -73,7 +74,7 @@ function dock() {
       tab.classList.add('tap');
       const all = [...nav.children];
       if (label === 'Musik') {
-        musicMenu ??= createMusicMenu(document, nav.parentElement, (name) => dialogs.alert(`${name}: segera hadir`));
+        musicMenu ??= createMusicMenu(document, nav.parentElement, (name) => (name === 'Sentinel' ? openSentinel() : dialogs.alert(`${name}: segera hadir`)));
         return musicMenu.toggle();
       }
       setActive(all, tab);

@@ -8,6 +8,10 @@ import { notifyCall, notifyMessage } from './services/notify.js';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
 import { createApp } from './app.js';
+import { createScanner } from './services/scanner.js';
+
+const vtKey = process.env.VT_API_KEY
+  ?? (existsSync('virustotal.json') ? JSON.parse(readFileSync('virustotal.json', 'utf8')).apiKey : '');
 
 const json = process.env.FIREBASE_SERVICE_ACCOUNT;
 const source = json ? JSON.parse(json) : existsSync('serviceAccount.json') ? 'serviceAccount.json' : null;
@@ -27,7 +31,7 @@ const setFriends = (a, b, on) => getDatabase().ref().update({ [`friends/${a}/${b
 getFirestore().collection('chats').get()
   .then((snap) => Promise.all(snap.docs.map((d) => syncFriends(getFirestore(), setFriends, ...d.get('memberIds')))))
   .catch((e) => console.error('Sinkron teman gagal:', e.message));
-const app = createApp({ setFriends, db: getFirestore(), verifyToken: (token) => getAuth().verifyIdToken(token) });
+const app = createApp({ scan: createScanner({ key: vtKey }), setFriends, db: getFirestore(), verifyToken: (token) => getAuth().verifyIdToken(token) });
 const port = process.env.PORT ?? process.env.SERVER_PORT ?? 3000;
 app.listen(port, () => console.log(`CHATPLUS API di port ${port}`));
 

@@ -1,4 +1,6 @@
 import cors from 'cors';
+import { sentinelRouter } from './routes/sentinel.js';
+import { createScanner } from './services/scanner.js';
 import express from 'express';
 import { requireAuth } from './middleware/auth.js';
 import { avatarRouter } from './routes/avatar.js';
@@ -9,7 +11,7 @@ import { storiesRouter } from './routes/stories.js';
 import { safetyRouter } from './routes/safety.js';
 import { profileRouter } from './routes/profile.js';
 
-export function createApp({ db, verifyToken, uploadDir = 'uploads', setFriends = async () => {} }) {
+export function createApp({ db, verifyToken, uploadDir = 'uploads', setFriends = async () => {}, scan = createScanner({ key: '' }) }) {
   const app = express();
   app.set('trust proxy', 'loopback');
   app.use(cors({ origin: ['https://localhost', 'http://localhost:5173'] }));
@@ -21,6 +23,7 @@ export function createApp({ db, verifyToken, uploadDir = 'uploads', setFriends =
   app.use('/v1/chats/:chatId/media', mediaRouter({ db, auth: requireAuth(verifyToken), uploadDir }));
   app.use('/v1/devices', devicesRouter({ db, auth: requireAuth(verifyToken) }));
   app.use('/v1/stories', storiesRouter({ db, auth: requireAuth(verifyToken), uploadDir }));
+  app.use('/v1/sentinel', sentinelRouter({ auth: requireAuth(verifyToken), scan }));
   app.use('/v1', safetyRouter({ db, auth: requireAuth(verifyToken), setFriends }));
   app.use((err, req, res, next) => {
     const status = err.status ?? 500;

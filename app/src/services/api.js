@@ -129,3 +129,15 @@ export async function safety(token, path, method, body) {
   });
   if (!res.ok) throw new Error('Aksi gagal');
 }
+
+export async function checkLink(token, url) {
+  let res;
+  try {
+    res = await fetch(`${API_URL}/v1/sentinel/url`, { method: 'POST', headers: { ...headers(token), 'Content-Type': 'application/json' }, body: JSON.stringify({ url }) });
+  } catch {
+    throw new Error('Tidak bisa menghubungi server');
+  }
+  const data = await res.json().catch(() => null);
+  if (!res.ok || !data) throw new Error(data?.error?.message ?? 'Server bermasalah');
+  return data;
+}
