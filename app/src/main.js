@@ -19,6 +19,9 @@ import { roomScreens } from './features/messages/roomScreen.js';
 import { setActive, startPresence } from './services/presence.js';
 import { closeSheet } from './features/messages/actions.js';
 import { callActive, watchCalls } from './features/calls/call.js';
+import { isArchived } from './features/chats/chatPrefs.js';
+import { openGuarded } from './features/chats/guard.js';
+import { archiveLocked, openLock } from './features/chats/lockScreen.js';
 import { openRoom } from './features/messages/roomScreen.js';
 import { startPush, takePending } from './services/push.js';
 import { closeStory } from './features/stories/stories.js';
@@ -30,7 +33,13 @@ let profile = null;
 function openPending() {
   if (!profile) return;
   const chat = takePending();
-  if (chat) openRoom(chat);
+  if (!chat) return;
+  openGuarded(chat, {
+    isArchived: (id) => isArchived(currentUser().uid, id),
+    locked: archiveLocked,
+    ask: openLock,
+    open: () => openRoom(chat),
+  });
 }
 
 async function refresh() {

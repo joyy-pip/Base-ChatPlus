@@ -16,6 +16,10 @@ export async function notifyMessage(db, send, chatId, chat) {
   for (const uid of chat.memberIds.filter((id) => id !== last.senderId)) {
 const pref = await db.doc(`users/${uid}/chatPrefs/${chatId}`).get();
 if (pref.get('muted') === true) continue;
+    if (pref.get('archived') === true) {
+      await push(db, send, uid, { notification: { title: 'CHATPLUS', body: 'Pesan baru' }, android: { priority: 'high', notification: { channelId: 'messages', tag: 'arsip' } } });
+      continue;
+    }
     await push(db, send, uid, {
       notification: { title: name, body: last.text },
       data: { chatId, name },

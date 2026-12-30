@@ -1,3 +1,6 @@
+let openMenu = null;
+export const closeMusicMenu = () => openMenu?.() ?? false;
+
 export function createMusicMenu(doc, host, choose) {
   let overlay = null;
   const close = () => {
@@ -19,6 +22,7 @@ export function createMusicMenu(doc, host, choose) {
       overlay.append(b);
     }
     host.append(overlay);
+    openMenu = close;
   };
   return { toggle, close };
 }

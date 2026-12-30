@@ -13,7 +13,7 @@ import { filterChats } from './filterChats.js';
 import { closeSheet, onLongPress, showMenu } from '../messages/actions.js';
 import { createSidebar, setActive } from './sidebar.js';
 import { archiveLocked, closeLock, openLock } from './lockScreen.js';
-import { createMusicMenu } from './musicMenu.js';
+import { closeMusicMenu, createMusicMenu } from './musicMenu.js';
 import { closeCrop } from '../profile/cropper.js';
 import { shouldRefresh } from './pull.js';
 import { closeSentinel, openSentinel } from '../sentinel/screen.js';
@@ -28,7 +28,7 @@ const PIN = svg('M9 3h6l-1 6 3 4H7l3-4zM12 13v8');
 const MUTED = svg('M6 16V10a6 6 0 0 1 12 0v6zM10 20h4M3 3l18 18');
 
 let leaveArchive = () => false;
-export const closeArchive = () => closeSentinel() || closeCrop() || closeLock() || leaveArchive();
+export const closeArchive = () => closeMusicMenu() || closeSentinel() || closeCrop() || closeLock() || leaveArchive();
 let archiveOwner = null;
 
 const make = (tag, className, text = '') => Object.assign(document.createElement(tag), { className, textContent: text });
