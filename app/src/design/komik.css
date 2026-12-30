@@ -217,3 +217,21 @@ body:has(.screen.home) { overscroll-behavior-y: contain; }
 .story-view .story-caption { background: #fff; color: #14213D; }
 .sheet .sheet-panel .tile { border: 0; background: none; }
 .sheet .tile svg { border: 2px solid #14213D; background: #FFE070; }
+
+/* Musik: pemutar YouTube */
+.music { position: fixed; inset: 0; z-index: 13; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: calc(16px + env(safe-area-inset-top)) 14px 24px; color: #D7ECFF; background: radial-gradient(rgba(255,255,255,.12) 1.3px, transparent 1.6px) 0 0 / 11px 11px, linear-gradient(165deg, #1B2F63, #0B1430); }
+.music > * { flex-shrink: 0; }
+.music h1, .music h2 { margin: 0; color: #fff; font: 700 28px Fredoka, sans-serif; }
+.music h2 { margin-top: 10px; font-size: 18px; }
+.music p { margin: 2px 0 8px; }
+.music-back { align-self: flex-start; min-height: 40px; border: 0; background: none; color: #fff; font: 700 17px Fredoka, sans-serif; }
+.music input { height: 50px; padding: 0 18px; border: 2px solid #14213D; border-radius: 25px; background: #fff; color: #14213D; font-size: 16px; }
+.music-frame { width: 100%; min-height: 200px; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 20px; background: #000; }
+.music-controls, .music-tabs { display: flex; gap: 8px; }
+.music-chip { flex: 1; min-height: 46px; border: 2px solid #14213D; border-radius: 16px; background: #fff; color: #14213D; font: 700 15px Fredoka, sans-serif; }
+.music-chip.main { background: #FF9A2E; }
+.music-row { display: flex; align-items: center; gap: 12px; width: 100%; margin-bottom: 8px; padding: 8px; border: 2px solid rgba(255,255,255,.35); border-radius: 18px; background: rgba(255,255,255,.12); color: #fff; text-align: left; font: 600 14px Fredoka, sans-serif; }
+.music-row img { flex: none; width: 64px; height: 48px; border-radius: 10px; object-fit: cover; }
+.music-row span { min-width: 0; overflow-wrap: anywhere; }
+.music-row small { display: block; color: #D7ECFF; font: 12px Inter, sans-serif; }
+.music-note:empty { display: none; }

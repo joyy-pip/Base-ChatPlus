@@ -141,3 +141,15 @@ export async function checkLink(token, url) {
   if (!res.ok || !data) throw new Error(data?.error?.message ?? 'Server bermasalah');
   return data;
 }
+
+export async function musicRequest(token, path) {
+  let res;
+  try {
+    res = await fetch(`${API_URL}/v1/music/${path}`, { headers: headers(token) });
+  } catch {
+    throw new Error('Tidak bisa menghubungi server');
+  }
+  const data = await res.json().catch(() => null);
+  if (!res.ok || !data) throw new Error(data?.error?.message ?? 'Server bermasalah');
+  return data;
+}
