@@ -6,12 +6,23 @@ import { createProfile } from '../../services/api.js';
 import { currentUser, logout } from '../auth/authService.js';
 import { form, link, screen } from '../auth/screens.js';
 import { openLock } from '../chats/lockScreen.js';
+import { openCrop } from './cropper.js';
 import { handle } from './handle.js';
 import { checkPhoto, photoUrl, saveProfile, uploadPhoto } from './profileService.js';
 
 function photoPicker() {
   const picker = input('Foto profil (opsional)', 'file');
   picker.field.accept = 'image/jpeg,image/png,image/webp';
+  picker.field.addEventListener('change', async () => {
+    const file = picker.field.files[0];
+    if (!file) return;
+    const cropped = await openCrop(file);
+    if (!cropped) { picker.field.value = ''; return; }
+    const data = new DataTransfer();
+    data.items.add(cropped);
+    picker.field.files = data.files;
+    picker.field.dispatchEvent(new Event('cropped'));
+  });
   return picker;
 }
 
@@ -81,7 +92,7 @@ export function profileScreens({ getProfile, onProfileCreated }) {
       const camera = make('label', 'camera', '📷');
       picker.field.setAttribute('aria-label', 'Ganti foto profil');
       camera.append(picker.field);
-      picker.field.addEventListener('change', () => {
+      picker.field.addEventListener('cropped', () => {
         const file = picker.field.files[0];
         if (!file) return;
         avatar.src = URL.createObjectURL(file);

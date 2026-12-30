@@ -14,6 +14,8 @@ import { closeSheet, onLongPress, showMenu } from '../messages/actions.js';
 import { createSidebar, setActive } from './sidebar.js';
 import { archiveLocked, closeLock, openLock } from './lockScreen.js';
 import { createMusicMenu } from './musicMenu.js';
+import { closeCrop } from '../profile/cropper.js';
+import { shouldRefresh } from './pull.js';
 import { newMessages } from './newCard.js';
 import { loadProfile, logout } from '../auth/authService.js';
 import { arrange } from './arrange.js';
@@ -25,7 +27,7 @@ const PIN = svg('M9 3h6l-1 6 3 4H7l3-4zM12 13v8');
 const MUTED = svg('M6 16V10a6 6 0 0 1 12 0v6zM10 20h4M3 3l18 18');
 
 let leaveArchive = () => false;
-export const closeArchive = () => closeLock() || leaveArchive();
+export const closeArchive = () => closeCrop() || closeLock() || leaveArchive();
 let archiveOwner = null;
 
 const make = (tag, className, text = '') => Object.assign(document.createElement(tag), { className, textContent: text });
@@ -204,7 +206,29 @@ stopPrefs = watchPrefs(currentUser().uid, (data) => { prefs = data; draw(); });
           () => body.replaceChildren(errorState('Gagal memuat chat', load)));
       };
       search.field.addEventListener('input', draw);
-      el.append(head, search.el, stories, filters, news, body,
+      const pull = make('div', 'pull');
+      let startY = null;
+      let distance = 0;
+      el.addEventListener('touchstart', (e) => {
+        const free = window.scrollY <= 0 && !e.target.closest('.drawer, .sheet, .dock, .music-menu');
+        startY = free ? e.touches[0].clientY : null;
+        distance = 0;
+      }, { passive: true });
+      el.addEventListener('touchmove', (e) => {
+        if (startY === null) return;
+        distance = e.touches[0].clientY - startY;
+        pull.classList.toggle('on', distance > 30);
+        pull.textContent = shouldRefresh(window.scrollY, distance) ? 'Lepas untuk memuat ulang' : 'Tarik untuk memuat ulang';
+      }, { passive: true });
+      el.addEventListener('touchend', () => {
+        const go = startY !== null && shouldRefresh(window.scrollY, distance);
+        startY = null;
+        if (!go) return pull.classList.remove('on');
+        pull.textContent = 'Memuat ulang…';
+        load();
+        setTimeout(() => pull.classList.remove('on'), 700);
+      });
+      el.append(head, pull, search.el, stories, filters, news, body,
         iconButton('plus', 'Chat baru', () => navigate('newChat'), 'fab'), dock());
       el.cleanup = () => { stop(); stopPrefs(); closeSheet(); side.close(); closeLock(); document.removeEventListener('visibilitychange', hide); };
       load();

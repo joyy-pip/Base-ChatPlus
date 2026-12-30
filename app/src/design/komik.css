@@ -177,3 +177,17 @@ img.avatar, .chat-initial, .face, .portrait-face { flex: none; box-sizing: borde
 .music-menu button:nth-child(2) { margin-bottom: 50px; background: #C3B5FF; animation-delay: .08s; }
 .music-menu button:nth-child(3) { background: #FF9DB0; animation-delay: .16s; }
 @keyframes muncul { from { transform: translateY(40px) scale(.3); opacity: 0; } }
+
+/* Langkah 9: potong foto dan tarik untuk memuat ulang */
+.crop { position: fixed; inset: 0; z-index: 16; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 20px; color: #fff; background: #0B1430; }
+.crop h1 { margin: 0; font: 700 24px Fredoka, sans-serif; }
+.crop-frame { position: relative; overflow: hidden; width: min(320px, 100%); aspect-ratio: 1; flex: none; border-radius: 24px; touch-action: none; }
+.crop-frame img { position: absolute; left: 50%; top: 50%; max-width: none; user-select: none; }
+.crop-ring { position: absolute; inset: 0; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 0 0 200px rgba(11,20,48,.65); pointer-events: none; }
+.crop input { width: min(300px, 100%); accent-color: #FF9A2E; }
+.crop-actions { display: flex; gap: 14px; width: min(320px, 100%); }
+.crop-actions button { flex: 1; min-height: 50px; border: 2px solid #14213D; border-radius: 18px; background: #fff; color: #14213D; font: 700 17px Fredoka, sans-serif; }
+.crop-actions .crop-use { background: #FF9A2E; }
+body:has(.screen.home) { overscroll-behavior-y: contain; }
+.pull { height: 0; overflow: hidden; text-align: center; font: 600 14px Fredoka, sans-serif; transition: height .2s; }
+.pull.on { height: 34px; }
