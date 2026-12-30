@@ -11,7 +11,7 @@ const response = await fetch(LATEST, { signal: AbortSignal.timeout(8000) });
 if (!response.ok) return;
 const update = newerRelease(await response.json(), build);
 if (!update) return;
-if (await dialogs.confirm('Versi ' + update.version + ' sudah tersedia.', { okText: 'Unduh', cancelText: 'Nanti' })) {
+if (await dialogs.confirm('Versi ' + update.version + ' sudah tersedia.', { okText: 'Perbarui', cancelText: 'Nanti saja', image: '/maskot-jempol.png' })) {
 window.open(update.url, '_blank');
 }
 } catch (error) {

@@ -13,6 +13,7 @@ import { filterChats } from './filterChats.js';
 import { closeSheet, onLongPress, showMenu } from '../messages/actions.js';
 import { createSidebar, setActive } from './sidebar.js';
 import { archiveLocked, closeLock, openLock } from './lockScreen.js';
+import { createMusicMenu } from './musicMenu.js';
 import { newMessages } from './newCard.js';
 import { loadProfile, logout } from '../auth/authService.js';
 import { arrange } from './arrange.js';
@@ -61,6 +62,7 @@ function story(label, letter, kind, onClick, uid) {
 
 function dock() {
   const nav = make('nav', 'dock');
+  let musicMenu;
   const tabs = [['chat', 'Chat'], ['group', 'Komunitas'], ['music', 'Musik'], ['phone', 'Panggilan'], ['gear', 'Setelan']];
   for (const [icon, label] of tabs) {
     const tab = iconButton(icon, label, () => {
@@ -68,7 +70,11 @@ function dock() {
       void tab.offsetWidth;
       tab.classList.add('tap');
       const all = [...nav.children];
-      if (label !== 'Musik') setActive(all, tab);
+      if (label === 'Musik') {
+        musicMenu ??= createMusicMenu(document, nav.parentElement, (name) => dialogs.alert(`${name}: segera hadir`));
+        return musicMenu.toggle();
+      }
+      setActive(all, tab);
       if (label === 'Setelan') setTimeout(() => navigate('profile'), 450);
       else if (label !== 'Chat') setTimeout(async () => {
         await dialogs.alert(`${label}: segera hadir`);

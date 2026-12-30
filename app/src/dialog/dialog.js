@@ -11,11 +11,17 @@ return node;
 
 function show() {
 if (active || !queue.length) return;
-const { type, message, danger, value, okText, cancelText, resolve } = queue.shift();
+const { type, message, danger, value, okText, cancelText, image, resolve } = queue.shift();
 const overlay = make('div', 'dlg-overlay');
 const box = make('div', 'dlg-box');
 box.setAttribute('role', 'dialog');
 box.setAttribute('aria-modal', 'true');
+if (image) {
+const art = make('img', 'dlg-art');
+art.src = image;
+art.alt = '';
+box.append(art);
+}
 box.append(make('p', 'dlg-text', message));
 
 let input;
@@ -52,9 +58,9 @@ active = close;
 (input || ok).focus();
 }
 
-const open = (type, message, { danger = false, value = '', okText, cancelText } = {}) =>
+const open = (type, message, { danger = false, value = '', okText, cancelText, image } = {}) =>
 new Promise((resolve) => {
-queue.push({ type, message, danger, value, okText, cancelText, resolve });
+queue.push({ type, message, danger, value, okText, cancelText, image, resolve });
 show();
 });
 

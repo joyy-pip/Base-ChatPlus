@@ -1,12 +1,9 @@
-.dlg-overlay { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center;
-padding: 24px; background: rgba(0,0,0,.6); backdrop-filter: blur(8px); }
-.dlg-box { width: 100%; max-width: 320px; padding: 20px; border-radius: 18px;
-background: #121013; color: #f4eef0; border: 1px solid #5a1620; }
-.dlg-text { margin: 0 0 16px; overflow-wrap: anywhere; }
-.dlg-input { box-sizing: border-box; width: 100%; margin-bottom: 16px; padding: 12px;
-border-radius: 10px; border: 1px solid #5a1620; background: #0a090b; color: inherit; font: inherit; }
-.dlg-actions { display: flex; justify-content: flex-end; gap: 8px; }
-.dlg-actions button { min-height: 44px; min-width: 80px; border-radius: 12px; font: inherit;
-border: 1px solid #c4162f; background: transparent; color: inherit; }
-.dlg-actions .dlg-cancel { border-color: #3a3438; }
-.dlg-actions .dlg-danger { background: #c4162f; color: #fff; }
+.dlg-overlay { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; padding: 24px; background: rgba(11,20,48,.55); backdrop-filter: blur(8px); }
+.dlg-box { box-sizing: border-box; width: 100%; max-width: 330px; padding: 22px; border: 2px solid #14213D; border-radius: 30px; box-shadow: 5px 5px 0 #14213D; background: #F4FAFF; color: #14213D; text-align: center; }
+.dlg-art { display: block; width: 110px; height: 110px; margin: 0 auto 14px; border: 3px solid #14213D; border-radius: 50%; background: #4FC0F0; object-fit: cover; object-position: top; }
+.dlg-text { margin: 0 0 18px; overflow-wrap: anywhere; font: 600 17px/1.45 Fredoka, sans-serif; }
+.dlg-input { box-sizing: border-box; width: 100%; margin-bottom: 16px; padding: 12px; border: 2px solid #14213D; border-radius: 16px; background: #fff; color: inherit; font: inherit; }
+.dlg-actions { display: flex; gap: 12px; }
+.dlg-actions button { flex: 1; min-height: 50px; border: 2px solid #14213D; border-radius: 18px; box-shadow: 4px 4px 0 #14213D; background: #4FC0F0; color: #14213D; font: 700 16px Fredoka, sans-serif; }
+.dlg-actions .dlg-cancel { background: #fff; }
+.dlg-actions .dlg-danger { background: #E03552; color: #fff; }

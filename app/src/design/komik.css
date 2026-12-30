@@ -158,3 +158,22 @@ body:has(.splash) { background: #0B1430; }
 .lock-forgot { display: grid; gap: 10px; width: min(280px, 100%); }
 .lock-forgot[hidden] { display: none; }
 .lock-forgot input { height: 48px; padding: 0 14px; border: 2px solid #fff; border-radius: 16px; font-size: 16px; }
+
+/* Langkah 8: lembar menu, layar lain, foto bulat, teks mengetik, menu musik */
+.sheet .sheet-panel { border: 2px solid #14213D; border-radius: 30px 30px 0 0; background: #F4FAFF; color: #14213D; }
+.sheet .sheet-panel .button, .sheet .sheet-panel .tile { border: 2px solid #14213D; background: #fff; color: #14213D; }
+body:has(.screen) { color: #14213D; background: radial-gradient(rgba(20,33,61,.1) 1.3px, transparent 1.5px) 0 0 / 12px 12px #CBEAFB fixed; }
+.screen:not(.home) { color-scheme: light; color: #14213D; }
+.screen:not(.home):not(.auth):not(.profile) .field input { border: 2px solid #14213D; background: #fff; color: #14213D; }
+.screen:not(.home):not(.auth):not(.profile) .button { border: 2px solid #14213D; background: #FF9A2E; color: #14213D; }
+img.avatar, .chat-initial, .face, .portrait-face { flex: none; box-sizing: border-box; aspect-ratio: 1; border-radius: 50%; object-fit: cover; overflow: hidden; }
+.chat-initial img, .face img, .portrait-face img { width: 100%; height: 100%; object-fit: cover; }
+.profile .photo-wrap .avatar { min-height: 128px; max-height: 128px; padding: 0; }
+.home .home-head .logo { position: relative; justify-self: center; white-space: nowrap; }
+.home .home-head .logo::after { content: ""; position: absolute; inset: 0 -3px 0 0; border-left: 3px solid #FF9A2E; background: #F0F9FF; animation: ketik 5s steps(8) infinite; }
+@keyframes ketik { 0% { left: 0; } 30%, 90% { left: 100%; } 100% { left: 0; } }
+.music-menu { position: fixed; inset: 0; z-index: 11; display: flex; justify-content: center; align-items: flex-end; gap: 18px; padding-bottom: calc(130px + env(safe-area-inset-bottom)); background: rgba(11,20,48,.6); }
+.music-menu button { width: 80px; height: 80px; border: 3px solid #14213D; border-radius: 50%; box-shadow: 3px 3px 0 #14213D; background: #FFE070; color: #14213D; font: 700 13px Fredoka, sans-serif; animation: muncul .4s cubic-bezier(.3,1.5,.5,1) backwards; }
+.music-menu button:nth-child(2) { margin-bottom: 50px; background: #C3B5FF; animation-delay: .08s; }
+.music-menu button:nth-child(3) { background: #FF9DB0; animation-delay: .16s; }
+@keyframes muncul { from { transform: translateY(40px) scale(.3); opacity: 0; } }
