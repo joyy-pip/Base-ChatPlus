@@ -211,3 +211,9 @@ body:has(.screen.home) { overscroll-behavior-y: contain; }
 .sentinel-result.bad strong { color: #C21F3D; }
 .sentinel-result.warn strong { color: #9A5B00; }
 .sentinel-result.ok strong { color: #146B43; }
+
+/* Langkah 11: story tetap berlatar gelap */
+.story-view { color: #fff; }
+.story-view .story-caption { background: #fff; color: #14213D; }
+.sheet .sheet-panel .tile { border: 0; background: none; }
+.sheet .tile svg { border: 2px solid #14213D; background: #FFE070; }
