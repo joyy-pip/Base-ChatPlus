@@ -4,6 +4,7 @@ import { doc, getDoc } from 'firebase/firestore';
 import { iconButton, setIcon } from '../../design/icons.js';
 import { fillAvatar } from '../avatar/avatar.js';
 import { elapsed } from './clock.js';
+import { makeMovable } from './videoBox.js';
 import { db, rtdb } from '../../services/firebase.js';
 
 const config = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
@@ -53,8 +54,70 @@ function open(name, video, peer) {
   ui.classList.add('ringing', video ? 'video-call' : 'voice-call');
   ui.append(portrait, make('h1', '', name), status, remote, local, actions);
   document.body.append(ui);
+  makeMovable(local);
   call = { ui, remote, local, status, actions, video, stops: [], stream: null, pc: null, node: null };
   return call;
+}
+
+function toVideo(current) {
+  current.ui.classList.replace('voice-call', 'video-call');
+  current.local.classList.remove('audio');
+  current.remote.classList.remove('audio');
+}
+
+function relabel(button, icon, label) {
+  setIcon(button, icon).append(make('small', '', label));
+  button.className = 'call-button ' + icon;
+  button.setAttribute('aria-label', label);
+}
+
+async function useCamera(current, facing) {
+  const fresh = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing } });
+  const [track] = fresh.getVideoTracks();
+  if (call !== current) return void track.stop();
+  track.enabled = !current.cameraOff;
+  await current.videoSender.replaceTrack(track);
+  current.stream.addTrack(track);
+  current.local.srcObject = current.stream;
+  current.local.classList.toggle('rear', facing === 'environment');
+  current.facing = facing;
+}
+
+async function flip(current) {
+  const before = current.facing ?? 'user';
+  for (const old of current.stream.getVideoTracks()) { old.stop(); current.stream.removeTrack(old); }
+  try {
+    await useCamera(current, before === 'user' ? 'environment' : 'user');
+  } catch {
+    await useCamera(current, before).catch(() => {});
+    dialogs.alert('Kamera lain tidak bisa dipakai');
+  }
+}
+
+function renderActions(current, mute) {
+  const busy = async (run) => {
+    if (current.busy || current.pc.connectionState !== 'connected') return;
+    current.busy = true;
+    try { await run(); } catch { dialogs.alert('Kamera tidak bisa dipakai'); } finally { current.busy = false; }
+  };
+  const extra = [];
+  if (!current.sending) {
+    extra.push(round('video', 'Ke video', () => busy(async () => {
+      if (!current.videoSender) return dialogs.alert('HP lawan perlu aplikasi versi terbaru');
+      await useCamera(current, 'user');
+      current.sending = true;
+      toVideo(current);
+      renderActions(current, mute);
+    })));
+  } else {
+    const camera = round('video', 'Kamera', () => {
+      current.cameraOff = !current.cameraOff;
+      current.stream.getVideoTracks().forEach((t) => { t.enabled = !current.cameraOff; });
+      relabel(camera, current.cameraOff ? 'cameraOff' : 'video', current.cameraOff ? 'Nyalakan' : 'Kamera');
+    });
+    extra.push(camera, round('flip', 'Balik kamera', () => busy(() => flip(current))));
+  }
+  current.actions.replaceChildren(mute, ...extra, round('phoneOff', 'Tutup', () => end(current)));
 }
 
 async function connect(current, mine) {
@@ -68,7 +131,14 @@ async function connect(current, mine) {
   const pc = new RTCPeerConnection(config);
   current.pc = pc;
   stream.getTracks().forEach((track) => pc.addTrack(track, stream));
-  pc.ontrack = (e) => { current.remote.srcObject = e.streams[0]; };
+  const incoming = new MediaStream();
+  pc.ontrack = (e) => {
+    incoming.addTrack(e.track);
+    current.remote.srcObject = incoming;
+    if (e.track.kind === 'video') e.track.addEventListener('unmute', () => { toVideo(current); current.remote.play().catch(() => {}); });
+  };
+  current.sending = current.video;
+  if (current.video) current.videoSender = pc.getSenders().find((s) => s.track?.kind === 'video');
   pc.onicecandidate = (e) => { if (e.candidate) push(ref(rtdb, `${current.path}/${mine}`), e.candidate.toJSON()).catch(() => {}); };
   pc.onconnectionstatechange = () => {
     if (pc.connectionState === 'connected') startClock(current);
@@ -83,7 +153,7 @@ async function connect(current, mine) {
     mute.className = `call-button ${icon}`;
     mute.setAttribute('aria-label', label);
   });
-  current.actions.replaceChildren(mute, round('phoneOff', 'Tutup', () => end(current)));
+  renderActions(current, mute);
   return pc;
 }
 
@@ -98,6 +168,7 @@ export async function startCall(me, peer, name, video) {
   current.actions.replaceChildren(round('phoneOff', 'Batal', () => end(current)));
   try {
     const pc = await connect(current, 'callerCandidates');
+    if (!video) current.videoSender = pc.addTransceiver('video', { direction: 'sendrecv' }).sender;
     const offer = await pc.createOffer();
     const node = ref(rtdb, current.path);
     await set(node, { callerId: me, video, offer: { type: offer.type, sdp: offer.sdp } }).catch(() => { throw new Error('busy'); });
@@ -139,6 +210,8 @@ async function ring(me, data) {
       try {
         const pc = await connect(current, 'calleeCandidates');
         await pc.setRemoteDescription(data.offer);
+        const spare = !current.video && pc.getTransceivers().find((t) => t.receiver.track.kind === 'video');
+        if (spare) { spare.direction = 'sendrecv'; current.videoSender = spare.sender; }
         listenCandidates(current, pc, 'callerCandidates');
         const answer = await pc.createAnswer();
         await pc.setLocalDescription(answer);

@@ -191,3 +191,8 @@ img.avatar, .chat-initial, .face, .portrait-face { flex: none; box-sizing: borde
 body:has(.screen.home) { overscroll-behavior-y: contain; }
 .pull { height: 0; overflow: hidden; text-align: center; font: 600 14px Fredoka, sans-serif; transition: height .2s; }
 .pull.on { height: 34px; }
+
+/* Langkah 10: video kecil dan tombol kamera */
+.call.video-call video.local { width: 120px; aspect-ratio: 3 / 4; object-fit: cover; touch-action: none; transform: scaleX(-1); }
+.call.video-call video.local.rear { transform: none; }
+.call .call-button.cameraOff svg { background: #FF9A2E; }
